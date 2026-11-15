@@ -9,7 +9,7 @@ export interface CartItem {
   selectedTemp?: string;
 }
 
-export type Currency = "USD" | "BDT" | "EUR";
+export type Currency = "BDT";
 export type Ambiance = "candle" | "sunset" | "golden";
 
 interface CartContextType {
@@ -73,15 +73,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   });
 
-  const [currency, setCurrencyState] = useState<Currency>(() => {
-    if (typeof window === "undefined") return "USD";
-    try {
-      const saved = localStorage.getItem("vyqen_currency") as Currency;
-      return saved || "USD";
-    } catch {
-      return "USD";
-    }
-  });
+  const [currency, setCurrencyState] = useState<Currency>("BDT");
 
   const [ambiance, setAmbianceState] = useState<Ambiance>(() => {
     if (typeof window === "undefined") return "sunset";
@@ -132,17 +124,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, [ambiance]);
 
-  // Format Price with Currency Rates
-  const formatPrice = (amountInUSD: number): string => {
-    if (currency === "BDT") {
-      const bdt = Math.round(amountInUSD * 122);
-      return `৳${bdt.toLocaleString()}`;
-    }
-    if (currency === "EUR") {
-      const eur = Math.round(amountInUSD * 0.92);
-      return `€${eur.toLocaleString()}`;
-    }
-    return `$${amountInUSD.toLocaleString()}`;
+  // Format Price in Bangladeshi Taka (BDT ৳)
+  const formatPrice = (amount: number): string => {
+    const bdt = Math.round(amount * 120);
+    return `৳${bdt.toLocaleString()}`;
   };
 
   // Save to local storage

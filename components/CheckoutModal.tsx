@@ -13,17 +13,16 @@ export function CheckoutModal() {
     isCheckoutOpen,
     setIsCheckoutOpen,
     formatPrice,
-    currency,
   } = useCart();
 
   const [step, setStep] = useState<"form" | "processing" | "confirmed">("form");
   const [formData, setFormData] = useState({
     name: "Rifat Miah",
-    email: "rifat@example.com",
+    email: "vyqen.tech@gmail.com",
     address: "Gulshan Avenue, Road 45",
     city: "Dhaka",
     country: "Bangladesh",
-    phone: "+880 1700-000000",
+    phone: "01904482088",
     description: "",
     deliveryZone: "inside" as "inside" | "outside",
   });
@@ -212,15 +211,13 @@ export function CheckoutModal() {
               <div className="flex justify-between text-stone-400">
                 <span>Delivery Charge</span>
                 <span className="text-amber-300 font-medium">
-                  {formData.deliveryZone === "inside" ? "60 Tk (ঢাকার ভেতরে)" : "120 Tk (ঢাকার বাইরে)"}
+                  {formData.deliveryZone === "inside" ? "60 ৳ (ঢাকার ভেতরে)" : "120 ৳ (ঢাকার বাইরে)"}
                 </span>
               </div>
               <div className="pt-1.5 border-t border-stone-800 flex justify-between font-serif text-sm font-medium text-amber-300">
                 <span>Total Amount Due</span>
                 <span>
-                  {currency === "BDT"
-                    ? `৳${(Math.round(netSubtotal * 122) + deliveryFee).toLocaleString()}`
-                    : `${formatPrice(netSubtotal)} + ${deliveryFee} Tk`}
+                  ৳{(Math.round(netSubtotal * 120) + deliveryFee).toLocaleString()}
                 </span>
               </div>
             </div>

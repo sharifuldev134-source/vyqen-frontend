@@ -82,16 +82,28 @@ export function Footer() {
 
             <div className="space-y-2 text-xs text-stone-400 pt-2">
               <div className="flex items-center gap-2.5">
-                <MapPinIcon className="w-4 h-4 text-orange-400" />
+                <MapPinIcon className="w-4 h-4 text-orange-400 shrink-0" />
                 <span>Flagship Atelier: Road 11, Banani / Gulshan, Dhaka, Bangladesh</span>
               </div>
               <div className="flex items-center gap-2.5">
-                <PhoneIcon className="w-4 h-4 text-orange-400" />
-                <span>Private Concierge: +880 1700-VYQEN (89736)</span>
+                <PhoneIcon className="w-4 h-4 text-orange-400 shrink-0" />
+                <a
+                  href="https://wa.me/8801904482088"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-orange-400 transition-colors"
+                >
+                  Phone & WhatsApp: 01904482088 (+880 1904-482088)
+                </a>
               </div>
               <div className="flex items-center gap-2.5">
-                <MailIcon className="w-4 h-4 text-orange-400" />
-                <span>concierge@vyqen-lighting.com</span>
+                <MailIcon className="w-4 h-4 text-orange-400 shrink-0" />
+                <a
+                  href="mailto:vyqen.tech@gmail.com"
+                  className="hover:text-orange-400 transition-colors"
+                >
+                  vyqen.tech@gmail.com
+                </a>
               </div>
             </div>
           </div>

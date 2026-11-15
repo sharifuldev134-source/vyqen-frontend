@@ -1,44 +1,20 @@
+"use client";
+
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
   SparklesIcon,
   ArrowRightIcon,
-  MapPinIcon,
   CheckIcon,
+  GamepadIcon,
+  LampIcon,
+  LayersIcon,
+  ShieldCheckIcon,
+  HeadphonesIcon,
 } from "@/components/Icons";
 
-export const metadata = {
-  title: "About Us | VYQEN Luminaire Atelier",
-  description:
-    "The genesis and philosophy behind Vyqen Atelier. Sculpting warm orange luminescence through mouth-blown crystal, spun brass, and circadian calm.",
-};
-
 export default function AboutPage() {
-  const masterArtisans = [
-    {
-      name: "Elena Rostova",
-      role: "Principal Lighting Sculptor",
-      origin: "Prague / Dhaka",
-      bio: "Trained in Bohemian glassworks, Elena explores the refractions of amber and cognac optic glass under dim candle spectra.",
-      image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80",
-    },
-    {
-      name: "Mathias Lindqvist",
-      role: "Architectural Suspensions Director",
-      origin: "Stockholm",
-      bio: "Specializing in balanced cantilevered floor lamps and linear chandeliers that appear weightless in mid-air.",
-      image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80",
-    },
-    {
-      name: "Noor Al-Mansoor",
-      role: "Ceramic & Terracotta Master",
-      origin: "Fez / London",
-      bio: "Fusing ancient earthen pottery techniques with rechargeable lithium micro-circuits for cordless outdoor beacons.",
-      image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=80",
-    },
-  ];
-
   return (
     <div className="space-y-24 py-12">
       {/* 1. HERO SECTION */}
@@ -47,19 +23,34 @@ export default function AboutPage() {
           <div className="relative z-10 max-w-3xl mx-auto space-y-5">
             <span className="text-xs uppercase tracking-[0.3em] text-orange-400 font-semibold inline-flex items-center gap-2">
               <SparklesIcon className="w-4 h-4 text-amber-400" />
-              <span>The Atelier Genesis</span>
+              <span>The Vyqen Atelier Dossier</span>
             </span>
 
             <h1 className="font-serif text-4xl sm:text-6xl font-light text-stone-100 leading-tight">
-              We Don&apos;t Just Light Spaces. <br />
+              Artisanal Lighting & <br />
               <span className="italic font-normal bg-gradient-to-r from-orange-400 via-amber-300 to-orange-500 bg-clip-text text-transparent">
-                We Create Evening Peace.
+                Precision 3D Printed Desk Architecture.
               </span>
             </h1>
 
             <p className="text-stone-300 text-sm sm:text-base font-light leading-relaxed max-w-2xl mx-auto">
-              Vyqen was founded to counteract the harsh, cold glare of modern digital life. We sculpt architectural luminaires that bathe spaces in the ancient, soothing warmth of sunset amber and glowing terracotta.
+              Vyqen brings serene amber warmth to living interiors and sculptural, weighted order to modern battlestations. We craft handcrafted circadian luminaires alongside custom 3D printed console docks, controller cradles, and headset towers.
             </p>
+
+            <div className="pt-4 flex items-center justify-center gap-3 flex-wrap">
+              <Link
+                href="/products"
+                className="px-6 py-2.5 rounded-full bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-medium text-xs tracking-wider uppercase transition-all shadow-lg shadow-orange-600/30"
+              >
+                Browse All Creations
+              </Link>
+              <Link
+                href="/products?category=Console+Stand"
+                className="px-6 py-2.5 rounded-full bg-stone-900 hover:bg-stone-850 text-stone-200 border border-stone-800 hover:border-orange-500/40 font-medium text-xs tracking-wider uppercase transition-all"
+              >
+                3D Printed Stands
+              </Link>
+            </div>
           </div>
 
           {/* Ambient Glow */}
@@ -67,7 +58,204 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* 2. PHILOSOPHY: THE ART OF WARM LUMINESCENCE */}
+      {/* 2. DUAL PILLARS: WHAT WE MAKE & SELL */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-2xl mx-auto mb-16">
+          <span className="text-xs uppercase tracking-[0.25em] text-orange-400 font-semibold">
+            What We Create
+          </span>
+          <h2 className="font-serif text-3xl sm:text-4xl font-light text-stone-100 mt-2">
+            Two Craft Disciplines Under One Roof
+          </h2>
+          <p className="text-sm text-stone-300 mt-3 font-light leading-relaxed">
+            From atmospheric bedtime sanctuaries to ultra-clean gaming workstations, our products are built with intentional geometry, tactile materials, and everyday durability.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* Pillar 1: Architectural Lighting */}
+          <div className="bg-gradient-to-br from-stone-900/90 to-stone-950 p-8 sm:p-10 rounded-3xl border border-orange-500/30 shadow-2xl flex flex-col justify-between space-y-6">
+            <div className="space-y-4">
+              <div className="w-12 h-12 rounded-2xl bg-orange-600/15 border border-orange-500/30 flex items-center justify-center text-orange-400">
+                <LampIcon className="w-6 h-6" />
+              </div>
+              <div>
+                <span className="text-xs uppercase tracking-widest text-orange-400 font-semibold">
+                  Department I
+                </span>
+                <h3 className="font-serif text-2xl sm:text-3xl text-stone-100 font-light mt-1">
+                  Architectural Lighting Luminaires
+                </h3>
+              </div>
+              <p className="text-sm text-stone-300 font-light leading-relaxed">
+                Handcrafted lighting sculptures tuned specifically between 2200K (Candlelight) and 2700K (Sunset warmth) to calm the evening nervous system and cast organic shadows.
+              </p>
+
+              <div className="space-y-2.5 pt-2">
+                {[
+                  "Table Lamps: Solis, Ember & Arc reading luminaires with capacitive brass touch-dimming.",
+                  "Pendant Chandeliers: Aurora & Halo mouth-blown optic glass suspensions for dining & salons.",
+                  "Sculptural Floor Arcs: Minimalist cantilevered floor columns for reading corners.",
+                  "Cordless Ambient Art: Portable low-fired terracotta lanterns for bedside and terraces.",
+                ].map((item, idx) => (
+                  <div key={idx} className="flex items-start gap-2 text-xs text-stone-300">
+                    <span className="w-4 h-4 rounded-full bg-orange-600/20 text-orange-400 flex items-center justify-center shrink-0 mt-0.5">
+                      <CheckIcon className="w-2.5 h-2.5" />
+                    </span>
+                    <span>{item}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="pt-4 border-t border-stone-800">
+              <Link
+                href="/products?category=Table+Lamp"
+                className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-orange-400 hover:text-orange-300 font-medium"
+              >
+                <span>View Lighting Collection</span>
+                <ArrowRightIcon className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Pillar 2: 3D Printed Console & Gaming Stands */}
+          <div className="bg-gradient-to-br from-stone-900/90 to-stone-950 p-8 sm:p-10 rounded-3xl border border-orange-500/30 shadow-2xl flex flex-col justify-between space-y-6">
+            <div className="space-y-4">
+              <div className="w-12 h-12 rounded-2xl bg-orange-600/15 border border-orange-500/30 flex items-center justify-center text-orange-400">
+                <GamepadIcon className="w-6 h-6" />
+              </div>
+              <div>
+                <span className="text-xs uppercase tracking-widest text-orange-400 font-semibold">
+                  Department II
+                </span>
+                <h3 className="font-serif text-2xl sm:text-3xl text-stone-100 font-light mt-1">
+                  3D Printed Console & Controller Stands
+                </h3>
+              </div>
+              <p className="text-sm text-stone-300 font-light leading-relaxed">
+                Sculptural desk organization engineered in high-density bio-polymers. Custom-contoured for modern gamepads and audiophile headsets with weighted anti-slip bases.
+              </p>
+
+              <div className="space-y-2.5 pt-2">
+                {[
+                  "PlayStation Iconic Stands: Sculpted □ △ ✕ ○ geometric docks engineered for PS5 DualSense & PS4 controllers.",
+                  "Dual Controller & Headset Towers: 2-in-1 multi-tier towers organizing 2 gamepads and an over-ear headset simultaneously.",
+                  "Universal Minimalist Arcs: Floating low-center-of-gravity cradles fitting PS5, Xbox Series X/S, and Switch Pro.",
+                  "Cable Routing Guides: Integrated rear wire passages for discrete, tangle-free controller charging.",
+                ].map((item, idx) => (
+                  <div key={idx} className="flex items-start gap-2 text-xs text-stone-300">
+                    <span className="w-4 h-4 rounded-full bg-orange-600/20 text-orange-400 flex items-center justify-center shrink-0 mt-0.5">
+                      <CheckIcon className="w-2.5 h-2.5" />
+                    </span>
+                    <span>{item}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="pt-4 border-t border-stone-800">
+              <Link
+                href="/products?category=Console+Stand"
+                className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-orange-400 hover:text-orange-300 font-medium"
+              >
+                <span>View 3D Printed Stand Lineup</span>
+                <ArrowRightIcon className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. 3D PRINT LAB: ENGINEERING & PRINT INTEGRITY */}
+      <section className="bg-stone-900/60 border-y border-orange-500/20 py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-14">
+            <span className="text-xs uppercase tracking-[0.25em] text-orange-400 font-semibold">
+              Atelier 3D Print Standards
+            </span>
+            <h2 className="font-serif text-3xl sm:text-4xl font-light text-stone-100 mt-2">
+              How We Engineer Every 3D Stand
+            </h2>
+            <p className="text-sm text-stone-300 mt-3 font-light leading-relaxed">
+              We don&apos;t produce flimsy plastic trinkets. Every console dock and headphone tower is engineered with industrial tolerances, tailored curves, and anti-slip balance.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[
+              {
+                icon: LayersIcon,
+                title: "0.16mm Layer Precision",
+                desc: "High-resolution micro-layers eliminate harsh 3D print stepping, delivering a tactile satin-matte finish.",
+              },
+              {
+                icon: GamepadIcon,
+                title: "Zero Stick Compression",
+                desc: "Recessed analog cradle contours eliminate pressure on thumbsticks and triggers, preventing joystick drift.",
+              },
+              {
+                icon: ShieldCheckIcon,
+                title: "Weighted Anti-Slip Base",
+                desc: "Internal core ballast combined with silicone micro-pads ensures stable, one-handed controller docking.",
+              },
+              {
+                icon: HeadphonesIcon,
+                title: "Cushion Safe Headset Arcs",
+                desc: "Wide-radius curved headrests distribute weight evenly across headbands without denting memory foam cushions.",
+              },
+            ].map((feature, idx) => (
+              <div
+                key={idx}
+                className="bg-stone-950/80 p-6 sm:p-8 rounded-3xl border border-orange-500/20 shadow-xl flex flex-col justify-between"
+              >
+                <div>
+                  <div className="w-10 h-10 rounded-xl bg-orange-600/15 border border-orange-500/30 flex items-center justify-center text-orange-400 mb-4">
+                    <feature.icon className="w-5 h-5" />
+                  </div>
+                  <h3 className="font-serif text-base sm:text-lg text-stone-100 font-medium mb-2">
+                    {feature.title}
+                  </h3>
+                  <p className="text-xs text-stone-400 leading-relaxed font-light">
+                    {feature.desc}
+                  </p>
+                </div>
+
+                <div className="mt-6 pt-4 border-t border-stone-800 flex items-center gap-1.5 text-[11px] text-orange-400">
+                  <CheckIcon className="w-3.5 h-3.5" /> High-Density PLA+ Standard
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Colorway & Finish Highlights */}
+          <div className="mt-12 bg-stone-950/90 rounded-2xl p-6 sm:p-8 border border-orange-500/30 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="space-y-1 text-center md:text-left">
+              <h4 className="font-serif text-base sm:text-lg text-stone-100 font-medium">
+                Available In Three Curated 3D Print Finishes
+              </h4>
+              <p className="text-xs text-stone-400">
+                Choose between <strong>Matte Obsidian Black</strong>, <strong>Atelier Terracotta Orange</strong>, and <strong>Alpine White</strong> on any stand model.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-3">
+              {[
+                { name: "Matte Obsidian", color: "#1F1F23" },
+                { name: "Atelier Terracotta", color: "#EA580C" },
+                { name: "Alpine White", color: "#E5E5E5" },
+              ].map((c) => (
+                <div key={c.name} className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-stone-900 border border-stone-800 text-xs text-stone-300">
+                  <span className="w-3 h-3 rounded-full border border-stone-600" style={{ backgroundColor: c.color }} />
+                  <span>{c.name}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. THE LIGHTING PHILOSOPHY */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div className="relative aspect-[4/5] rounded-3xl overflow-hidden bg-stone-900 border border-orange-500/20 shadow-2xl">
@@ -80,25 +268,25 @@ export default function AboutPage() {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-transparent to-transparent" />
             <div className="absolute bottom-6 left-6 right-6 p-4 rounded-2xl bg-stone-950/80 backdrop-blur-md border border-orange-500/30 text-xs">
-              <span className="text-orange-400 block font-semibold mb-0.5">Atelier Note #04</span>
+              <span className="text-orange-400 block font-semibold mb-0.5">Atelier Craft Note</span>
               <p className="text-stone-300">
-                Molten silica at 1,400°C hand-gathered on the blowpipe, infused with iron and sulfur oxides for deep amber clarity.
+                Optic crystal and solid brushed brass billets shaped to diffuse warm golden luminescence across Bangladeshi residences.
               </p>
             </div>
           </div>
 
           <div className="space-y-6">
             <span className="text-xs uppercase tracking-[0.25em] text-orange-400 font-semibold">
-              The Orange Philosophy
+              The Lighting Philosophy
             </span>
             <h2 className="font-serif text-3xl sm:text-4xl font-light text-stone-100 leading-snug">
-              Why We Chose Warm Amber & Terracotta
+              Why We Chose Warm Sunset Amber & Terracotta
             </h2>
             <p className="text-sm text-stone-300 font-light leading-relaxed">
-              For hundreds of thousands of years, the human mind transitioned from the active daylight hunt to restorative rest around the amber glow of evening embers. Cold blue-white 5000K lights trick our neurology into endless stress.
+              Cold white 5000K fluorescent lighting creates subconscious visual fatigue. Our lamps are calibrated between 2200K (Candlelight) and 2700K (Sunset warmth) to transition your mind into peaceful restoration.
             </p>
             <p className="text-sm text-stone-300 font-light leading-relaxed">
-              Every Vyqen lamp is tuned between 2200K (Candlelight) and 2700K (Sunset Warmth). It gently relaxes the ocular nerves, lowers heart rate variability, and casts flattering, poetic shadows across interior architectures.
+              Each piece honors high 95+ CRI natural color rendering, ensuring wood grains, fabrics, and interior textures look rich and uncompromised.
             </p>
 
             <div className="grid grid-cols-2 gap-4 pt-4">
@@ -119,195 +307,35 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* 3. FOUR STAGES OF ATELIER CRAFT */}
-      <section className="bg-stone-900/60 border-y border-orange-500/20 py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-xl mx-auto mb-14">
+      {/* 5. ATELIER COMMISSIONS & INQUIRY */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-orange-950 via-stone-900 to-amber-950 border border-orange-500/30 p-8 sm:p-14 text-center">
+          <div className="relative z-10 max-w-2xl mx-auto space-y-4">
             <span className="text-xs uppercase tracking-[0.25em] text-orange-400 font-semibold">
-              Artisan Methodology
+              Custom Orders & 3D Commissions
             </span>
-            <h2 className="font-serif text-3xl sm:text-4xl font-light text-stone-100 mt-2">
-              From Raw Ore to Living Luminaire
+            <h2 className="font-serif text-3xl sm:text-4xl font-light text-stone-100">
+              Have a Specific Space or Custom 3D Idea?
             </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              {
-                num: "01",
-                title: "Mouth-Blown Shaping",
-                desc: "Liquid optical glass is gathered and blown by breath into custom carved graphite and fruitwood molds.",
-              },
-              {
-                num: "02",
-                title: "Lathe-Turned Brass",
-                desc: "Solid brass ingots are spun on high-precision lathes and brushed with microscopic abrasive wool for velvet luster.",
-              },
-              {
-                num: "03",
-                title: "Earthen Terracotta",
-                desc: "Mineral-rich clay is thrown on wheels and low-fired in kilns, leaving an organic sand texture that warms the hand.",
-              },
-              {
-                num: "04",
-                title: "Circadian LED Calibration",
-                desc: "Every proprietary LED engine is spectrally mapped to guarantee zero perceptible stroboscopic flicker.",
-              },
-            ].map((step) => (
-              <div
-                key={step.num}
-                className="bg-stone-950/80 p-8 rounded-3xl border border-orange-500/20 shadow-xl flex flex-col justify-between"
+            <p className="text-xs sm:text-sm text-stone-300 font-light max-w-xl mx-auto leading-relaxed">
+              We emboss custom gamer handles on console docks and tailor architectural lighting arrays. Delivery available across Dhaka (60 ৳) and all districts outside Dhaka (120 ৳).
+            </p>
+            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <Link
+                href="/products"
+                className="px-8 py-3 rounded-full bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-medium text-xs uppercase tracking-widest shadow-lg shadow-orange-600/30 transition-all"
               >
-                <div>
-                  <span className="font-mono text-3xl font-light text-orange-400/80">
-                    {step.num}
-                  </span>
-                  <h3 className="font-serif text-lg text-stone-100 font-normal mt-4 mb-2">
-                    {step.title}
-                  </h3>
-                  <p className="text-xs text-stone-400 leading-relaxed">{step.desc}</p>
-                </div>
-
-                <div className="mt-6 pt-4 border-t border-stone-800 flex items-center gap-1.5 text-[11px] text-orange-400">
-                  <CheckIcon className="w-3.5 h-3.5" /> Hand-inspected standard
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 4. MASTER ARTISANS */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-xl mx-auto mb-14">
-          <span className="text-xs uppercase tracking-[0.25em] text-orange-400 font-semibold">
-            Human Creators
-          </span>
-          <h2 className="font-serif text-3xl sm:text-4xl font-light text-stone-100 mt-2">
-            The Hands Behind The Light
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {masterArtisans.map((art) => (
-            <div
-              key={art.name}
-              className="bg-stone-950/80 rounded-3xl overflow-hidden border border-orange-500/20 shadow-xl group"
-            >
-              <div className="relative aspect-[4/5] w-full overflow-hidden bg-stone-900">
-                <Image
-                  src={art.image}
-                  alt={art.name}
-                  fill
-                  className="object-cover group-hover:scale-105 transition-transform duration-700"
-                  sizes="400px"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/20 to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4">
-                  <span className="text-[10px] uppercase tracking-widest text-orange-400 font-semibold">
-                    {art.origin}
-                  </span>
-                  <h3 className="font-serif text-xl text-stone-100">{art.name}</h3>
-                  <p className="text-xs text-stone-400">{art.role}</p>
-                </div>
-              </div>
-
-              <div className="p-6">
-                <p className="text-xs text-stone-300 leading-relaxed font-light">{art.bio}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 5. ATELIER NUMBERS */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-gradient-to-r from-orange-950 via-stone-900 to-orange-950 rounded-3xl border border-orange-500/30 p-8 sm:p-14">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
-            <div>
-              <div className="font-serif text-4xl sm:text-5xl font-light text-amber-300">
-                4,800+
-              </div>
-              <div className="text-xs uppercase tracking-widest text-stone-400 mt-2">
-                Residences Lit
-              </div>
-            </div>
-            <div>
-              <div className="font-serif text-4xl sm:text-5xl font-light text-amber-300">
-                14
-              </div>
-              <div className="text-xs uppercase tracking-widest text-stone-400 mt-2">
-                Design Awards
-              </div>
-            </div>
-            <div>
-              <div className="font-serif text-4xl sm:text-5xl font-light text-amber-300">
-                100%
-              </div>
-              <div className="text-xs uppercase tracking-widest text-stone-400 mt-2">
-                Plastic-Free Packaging
-              </div>
-            </div>
-            <div>
-              <div className="font-serif text-4xl sm:text-5xl font-light text-amber-300">
-                5-Year
-              </div>
-              <div className="text-xs uppercase tracking-widest text-stone-400 mt-2">
-                Atelier Guarantee
-              </div>
+                Explore Collection
+              </Link>
+              <Link
+                href="/contact"
+                className="px-8 py-3 rounded-full bg-stone-900/80 hover:bg-stone-850 text-stone-200 border border-stone-700 font-medium text-xs uppercase tracking-widest transition-colors flex items-center gap-1.5"
+              >
+                <span>Request Custom Commission</span>
+                <ArrowRightIcon className="w-3.5 h-3.5" />
+              </Link>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* 6. SHOWROOM INVITATION */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {[
-            {
-              city: "Dhaka Atelier & Gallery",
-              address: "Road 11, Banani / Gulshan 2, Dhaka",
-              hours: "Mon – Sat: 11:00 AM – 8:00 PM",
-              phone: "+880 1700-VYQEN",
-            },
-            {
-              city: "Paris Studio",
-              address: "Rue du Faubourg Saint-Honoré, 75008 Paris",
-              hours: "Tue – Sat: 10:00 AM – 7:00 PM",
-              phone: "+33 1 42 68 00 00",
-            },
-            {
-              city: "New York Showroom",
-              address: "Crosby Street, SoHo, NY 10012",
-              hours: "Mon – Fri: 10:00 AM – 6:00 PM",
-              phone: "+1 212 555 0192",
-            },
-          ].map((loc) => (
-            <div
-              key={loc.city}
-              className="bg-stone-900/60 p-8 rounded-3xl border border-orange-500/20 space-y-3"
-            >
-              <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-orange-400 font-semibold">
-                <MapPinIcon className="w-4 h-4" />
-                <span>{loc.city}</span>
-              </div>
-              <p className="text-sm text-stone-200">{loc.address}</p>
-              <div className="text-xs text-stone-400 space-y-1 pt-2">
-                <div>Hours: {loc.hours}</div>
-                <div>Direct: {loc.phone}</div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="text-center pt-10">
-          <Link
-            href="/contact"
-            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-medium text-xs uppercase tracking-widest shadow-xl shadow-orange-600/30 transition-all cursor-pointer"
-          >
-            <span>Schedule Private Showroom Walkthrough</span>
-            <ArrowRightIcon className="w-4 h-4" />
-          </Link>
         </div>
       </section>
     </div>

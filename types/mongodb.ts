@@ -20,8 +20,8 @@ export interface ITimestamps {
   updatedAt: Date;
 }
 
-/** Supported store currencies */
-export type StoreCurrency = "USD" | "BDT" | "EUR";
+/** Supported store currency */
+export type StoreCurrency = "BDT";
 
 /** Delivery zones for Bangladesh shipping */
 export type DeliveryZone = "inside" | "outside"; // "inside" = Inside Dhaka (60 Tk), "outside" = Outside Dhaka (120 Tk)

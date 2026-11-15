@@ -143,7 +143,7 @@ export default function ContactPage() {
                     <input
                       required
                       type="email"
-                      placeholder="e.g. name@example.com"
+                      placeholder="e.g. vyqen.tech@gmail.com"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       className="w-full bg-stone-950/80 border border-stone-800 rounded-xl px-3.5 py-2.5 text-stone-100 placeholder-stone-600 focus:outline-none focus:border-orange-500"
@@ -152,10 +152,10 @@ export default function ContactPage() {
                 </div>
 
                 <div>
-                  <label className="text-stone-300 block mb-1.5 font-medium">Phone Number</label>
+                  <label className="text-stone-300 block mb-1.5 font-medium">Phone / WhatsApp Number</label>
                   <input
                     type="tel"
-                    placeholder="+880 1700-000000"
+                    placeholder="01904482088"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     className="w-full bg-stone-950/80 border border-stone-800 rounded-xl px-3.5 py-2.5 text-stone-100 placeholder-stone-600 focus:outline-none focus:border-orange-500"
@@ -210,13 +210,23 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <span className="text-stone-400 block">Phone & WhatsApp</span>
-                  <a
-                    href="tel:+880170089736"
-                    className="text-stone-100 font-medium hover:text-orange-400 transition-colors"
-                  >
-                    +880 1700-VYQEN (89736)
-                  </a>
-                  <p className="text-[11px] text-stone-500 mt-0.5">Mon–Sat, 10:00 AM – 8:00 PM BST</p>
+                  <div className="flex flex-col gap-0.5 mt-0.5">
+                    <a
+                      href="tel:+8801904482088"
+                      className="text-stone-100 font-medium hover:text-orange-400 transition-colors"
+                    >
+                      +880 1904-482088 / 01904482088
+                    </a>
+                    <a
+                      href="https://wa.me/8801904482088"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs text-orange-400 hover:text-orange-300 transition-colors font-medium"
+                    >
+                      <span>Direct WhatsApp Message &rarr;</span>
+                    </a>
+                  </div>
+                  <p className="text-[11px] text-stone-500 mt-1">Mon–Sat, 10:00 AM – 8:00 PM BST</p>
                 </div>
               </div>
 
@@ -227,10 +237,10 @@ export default function ContactPage() {
                 <div>
                   <span className="text-stone-400 block">Electronic Mail</span>
                   <a
-                    href="mailto:concierge@vyqen-lighting.com"
+                    href="mailto:vyqen.tech@gmail.com"
                     className="text-stone-100 font-medium hover:text-orange-400 transition-colors"
                   >
-                    concierge@vyqen-lighting.com
+                    vyqen.tech@gmail.com
                   </a>
                   <p className="text-[11px] text-stone-500 mt-0.5">Average response time: 2 hours</p>
                 </div>
@@ -263,7 +273,7 @@ export default function ContactPage() {
             </p>
             <div className="pt-2">
               <a
-                href="mailto:trade@vyqen-lighting.com?subject=Trade%20Program%20Application"
+                href="mailto:vyqen.tech@gmail.com?subject=Trade%20Program%20Application"
                 className="text-xs text-orange-400 hover:text-orange-300 font-medium underline underline-offset-4 decoration-orange-500/40 inline-flex items-center gap-1"
               >
                 <span>Apply for Trade Credentials &rarr;</span>

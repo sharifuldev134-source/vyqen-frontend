@@ -233,12 +233,24 @@ export default function TrackOrderPage() {
                   Delivery Inquiries?
                 </span>
                 <div className="flex items-center gap-2">
-                  <PhoneIcon className="w-3.5 h-3.5 text-orange-400" />
-                  <span>+880 1700-VYQEN</span>
+                  <PhoneIcon className="w-3.5 h-3.5 text-orange-400 shrink-0" />
+                  <a
+                    href="https://wa.me/8801904482088"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-orange-400 transition-colors"
+                  >
+                    +880 1904-482088 / 01904482088
+                  </a>
                 </div>
                 <div className="flex items-center gap-2">
-                  <MailIcon className="w-3.5 h-3.5 text-orange-400" />
-                  <span>concierge@vyqen-lighting.com</span>
+                  <MailIcon className="w-3.5 h-3.5 text-orange-400 shrink-0" />
+                  <a
+                    href="mailto:vyqen.tech@gmail.com"
+                    className="hover:text-orange-400 transition-colors"
+                  >
+                    vyqen.tech@gmail.com
+                  </a>
                 </div>
               </div>
 

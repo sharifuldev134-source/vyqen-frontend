@@ -198,7 +198,7 @@ export function CartDrawer() {
                     <SparklesIcon className="w-3.5 h-3.5" />
                     Code {couponCode} (-15%)
                   </span>
-                  <span>-${discount.toFixed(0)}</span>
+                  <span>-{formatPrice(discount)}</span>
                 </div>
               )}
 
@@ -217,7 +217,7 @@ export function CartDrawer() {
                 <div className="flex justify-between">
                   <span>Delivery Charge</span>
                   <span className="text-amber-300">
-                    Dhaka: 60 Tk | Outside: 120 Tk
+                    Dhaka: 60 ৳ | Outside: 120 ৳
                   </span>
                 </div>
                 <div className="pt-2 border-t border-stone-800 flex justify-between text-base font-serif font-medium text-stone-100">

@@ -25,7 +25,7 @@ export default function ProductDetailPage() {
 
   const product = PRODUCTS.find((p) => p.id === id);
 
-  const { addToCart, toggleWishlist, isInWishlist } = useCart();
+  const { addToCart, toggleWishlist, isInWishlist, formatPrice } = useCart();
   const [activeImg, setActiveImg] = useState(0);
   const [selectedTemp, setSelectedTemp] = useState("2700K Warm Sunset");
   const [qty, setQty] = useState(1);
@@ -232,7 +232,9 @@ export default function ProductDetailPage() {
                 className="flex-1 py-4 px-6 rounded-2xl bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-medium text-xs uppercase tracking-widest shadow-xl shadow-orange-600/35 transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <ShoppingBagIcon className="w-4 h-4" />
-                <span>Commission Luminaire • ${(product.price * qty).toFixed(0)}</span>
+                <span>
+                  {product.category === "Console Stand" ? "Order 3D Stand" : "Commission Luminaire"} • {formatPrice(product.price * qty)}
+                </span>
               </button>
             </div>
 
@@ -330,7 +332,7 @@ export default function ProductDetailPage() {
           {activeTab === "shipping" && (
             <div className="space-y-3 text-xs text-stone-300 max-w-3xl leading-relaxed">
               <p>
-                <strong>Insured White-Glove Transit:</strong> Packed in custom-molded recycled shock-absorbing foam. Free on orders above $500.
+                <strong>Insured White-Glove Transit:</strong> Packed in custom-molded recycled shock-absorbing packaging. Reliable express delivery across all 64 districts of Bangladesh.
               </p>
               <p>
                 <strong>5-Year Atelier Warranty:</strong> Covers LED array integrity, capacitive dimmer micro-controllers, and glass defects.

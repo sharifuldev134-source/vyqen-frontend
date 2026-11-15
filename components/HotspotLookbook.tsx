@@ -14,7 +14,7 @@ interface Hotspot {
 }
 
 export function HotspotLookbook() {
-  const { addToCart, setQuickViewProduct } = useCart();
+  const { addToCart, setQuickViewProduct, formatPrice } = useCart();
   const [activeSpot, setActiveSpot] = useState<string | null>("solis-amber-table-lamp");
 
   // Interior Scene with Hotspot coordinates
@@ -107,11 +107,11 @@ export function HotspotLookbook() {
                       </h4>
                       <div className="flex items-baseline gap-2 mt-1">
                         <span className="font-serif text-sm font-semibold text-amber-300">
-                          ${product.price}
+                          {formatPrice(product.price)}
                         </span>
                         {product.originalPrice && (
                           <span className="text-[10px] text-stone-500 line-through">
-                            ${product.originalPrice}
+                            {formatPrice(product.originalPrice)}
                           </span>
                         )}
                       </div>
