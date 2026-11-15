@@ -18,7 +18,7 @@ export default function TrackOrderPage() {
   const orderData = {
     orderId: "VYQ-82914",
     clientName: "Rifat Miah",
-    destination: "Gulshan Avenue, Road 45, Dhaka, Bangladesh",
+    destination: "60 Feet Road, Mirpur, Dhaka, Bangladesh",
     placedAt: "Nov 09, 2026",
     estimatedDelivery: "Nov 13, 2026",
     status: "in-transit", // 'confirmed' | 'inspecting' | 'in-transit' | 'delivered'

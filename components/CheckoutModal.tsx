@@ -19,7 +19,7 @@ export function CheckoutModal() {
   const [formData, setFormData] = useState({
     name: "Rifat Miah",
     email: "vyqen.tech@gmail.com",
-    address: "Gulshan Avenue, Road 45",
+    address: "60 Feet Road, Mirpur",
     city: "Dhaka",
     country: "Bangladesh",
     phone: "01904482088",

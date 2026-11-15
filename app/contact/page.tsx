@@ -251,12 +251,13 @@ export default function ContactPage() {
                   <MapPinIcon className="w-4 h-4" />
                 </div>
                 <div>
-                  <span className="text-stone-400 block">Flagship Atelier</span>
-                  <p className="text-stone-200">
-                    Road 11, Banani / Gulshan 2
+                  <span className="text-stone-400 block">Studio & Atelier</span>
+                  <p className="text-stone-200 font-medium leading-relaxed">
+                    60 Feet Road, Mirpur
                     <br />
                     Dhaka, Bangladesh
                   </p>
+                  <p className="text-[11px] text-stone-500 mt-0.5">Visits & pickups by appointment</p>
                 </div>
               </div>
             </div>

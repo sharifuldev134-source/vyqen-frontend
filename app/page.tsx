@@ -111,34 +111,6 @@ export default function HomePage() {
                 Atelier Craft Story
               </Link>
             </div>
-
-            {/* Quick Metrics */}
-            <div className="pt-8 border-t border-orange-500/20 grid grid-cols-3 gap-6 max-w-lg mx-auto lg:mx-0 text-center lg:text-left">
-              <div>
-                <div className="font-serif text-2xl sm:text-3xl font-light text-amber-300">
-                  95+
-                </div>
-                <div className="text-[11px] text-stone-400 uppercase tracking-wider mt-0.5">
-                  Natural CRI
-                </div>
-              </div>
-              <div>
-                <div className="font-serif text-2xl sm:text-3xl font-light text-amber-300">
-                  100%
-                </div>
-                <div className="text-[11px] text-stone-400 uppercase tracking-wider mt-0.5">
-                  Hand-Spun Brass
-                </div>
-              </div>
-              <div>
-                <div className="font-serif text-2xl sm:text-3xl font-light text-amber-300">
-                  5-Yr
-                </div>
-                <div className="text-[11px] text-stone-400 uppercase tracking-wider mt-0.5">
-                  Atelier Warranty
-                </div>
-              </div>
-            </div>
           </div>
 
           {/* Hero Right: Interactive 3D Luminaire */}

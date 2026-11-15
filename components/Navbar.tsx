@@ -177,7 +177,7 @@ export function Navbar() {
 
             <div className="pt-4 border-t border-stone-800 flex items-center justify-between text-xs text-stone-400">
               <span>Bespoke Lighting Atelier</span>
-              <span className="text-orange-400">Dhaka &bull; Paris &bull; NYC</span>
+              <span className="text-orange-400">Mirpur, Dhaka, Bangladesh</span>
             </div>
           </div>
         )}

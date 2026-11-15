@@ -83,7 +83,7 @@ export function Footer() {
             <div className="space-y-2 text-xs text-stone-400 pt-2">
               <div className="flex items-center gap-2.5">
                 <MapPinIcon className="w-4 h-4 text-orange-400 shrink-0" />
-                <span>Flagship Atelier: Road 11, Banani / Gulshan, Dhaka, Bangladesh</span>
+                <span>Studio & Atelier: 60 Feet Road, Mirpur, Dhaka, Bangladesh</span>
               </div>
               <div className="flex items-center gap-2.5">
                 <PhoneIcon className="w-4 h-4 text-orange-400 shrink-0" />
