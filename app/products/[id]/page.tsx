@@ -288,16 +288,30 @@ export default function ProductDetailPage() {
                 <strong className="text-stone-100 font-medium">{product.dimensions}</strong>
               </div>
               <div className="p-4 rounded-2xl bg-stone-950/60 border border-stone-800">
-                <span className="text-stone-400 block mb-1">Light Output:</span>
-                <strong className="text-stone-100 font-medium">{product.lumens}</strong>
+                <span className="text-stone-400 block mb-1">
+                  {product.category === "Console Stand" ? "Print Precision:" : "Light Output:"}
+                </span>
+                <strong className="text-stone-100 font-medium">
+                  {product.lumens || "0.16mm Layer Height"}
+                </strong>
               </div>
               <div className="p-4 rounded-2xl bg-stone-950/60 border border-stone-800">
-                <span className="text-stone-400 block mb-1">Power Consumption:</span>
-                <strong className="text-stone-100 font-medium">{product.wattage}</strong>
+                <span className="text-stone-400 block mb-1">
+                  {product.category === "Console Stand" ? "Compatibility:" : "Power Consumption:"}
+                </span>
+                <strong className="text-stone-100 font-medium">
+                  {product.wattage || "PS5, Xbox, Switch & Headsets"}
+                </strong>
               </div>
               <div className="p-4 rounded-2xl bg-stone-950/60 border border-stone-800">
-                <span className="text-stone-400 block mb-1">Dimmer System:</span>
-                <strong className="text-stone-100 font-medium">Capacitive Touch / Wall Compatible</strong>
+                <span className="text-stone-400 block mb-1">
+                  {product.category === "Console Stand" ? "Base Stability:" : "Dimmer System:"}
+                </span>
+                <strong className="text-stone-100 font-medium">
+                  {product.category === "Console Stand"
+                    ? "Weighted Ballast + Silicone Grip"
+                    : "Capacitive Touch / Wall Compatible"}
+                </strong>
               </div>
             </div>
           )}

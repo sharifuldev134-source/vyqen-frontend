@@ -6,7 +6,7 @@ export interface Product {
   originalPrice?: number;
   rating: number;
   reviewsCount: number;
-  category: "Table Lamp" | "Pendant Light" | "Floor Lamp" | "Wall Sconce" | "Ambient Art";
+  category: "Table Lamp" | "Pendant Light" | "Floor Lamp" | "Wall Sconce" | "Ambient Art" | "Console Stand";
   image: string;
   secondaryImage: string;
   gallery: string[];
@@ -15,9 +15,9 @@ export interface Product {
   designer: string;
   dimensions: string;
   materials: string[];
-  lumens: string;
-  colorTemperature: string;
-  wattage: string;
+  lumens?: string;
+  colorTemperature?: string;
+  wattage?: string;
   description: string;
   features: string[];
 }
@@ -276,6 +276,118 @@ export const PRODUCTS: Product[] = [
       "Handcrafted unbleached linen diffuser shade",
       "Warm, meditative light output with zero glare",
       "Numbered certificate of authenticity included",
+    ],
+  },
+  {
+    id: "apex-ps-symbols-controller-stand",
+    name: "Acrobat PS-Symbols 3D Controller Stand",
+    tagline: "Sculptural PlayStation iconic symbols dock with weighted anti-slip felt base.",
+    price: 35,
+    originalPrice: 48,
+    rating: 4.9,
+    reviewsCount: 52,
+    category: "Console Stand",
+    image: "/images/stands/ps-symbols-stand.jpg",
+    secondaryImage: "/images/stands/ps-symbols-stand.jpg",
+    gallery: [
+      "/images/stands/ps-symbols-stand.jpg",
+    ],
+    badge: "Best Seller",
+    inStock: true,
+    designer: "Vyqen 3D Lab",
+    dimensions: "W 11cm × D 9cm × H 10cm",
+    materials: ["High-Density Matte PLA+", "Anti-Scratch Velvet Lining", "Weighted Base Ballast"],
+    description:
+      "Engineered specifically for the PlayStation 5 DualSense and DualShock 4 controllers. Features the legendary geometric symbols (Square, Triangle, Cross, Circle) stacked into an architectural, low-center-of-gravity display cradle with an ultra-matte finish.",
+    features: [
+      "Precision 0.16mm layer height with ultra-matte obsidian finish",
+      "Contoured analog stick clearance to protect thumbsticks",
+      "Weighted internal ballast prevents accidental tipping",
+      "Soft non-marring contact pads protecting controller shell",
+    ],
+  },
+  {
+    id: "sentinel-dual-controller-headset-tower",
+    name: "Sentinel Dual Controller & Headset 3D Tower",
+    tagline: "Two-tier DualSense cradle with rear curved audiophile headphone hangar.",
+    price: 55,
+    originalPrice: 72,
+    rating: 5.0,
+    reviewsCount: 41,
+    category: "Console Stand",
+    image: "/images/stands/dual-controller-headset-stand.jpg",
+    secondaryImage: "/images/stands/dual-controller-headset-stand.jpg",
+    gallery: [
+      "/images/stands/dual-controller-headset-stand.jpg",
+    ],
+    badge: "Artisan Choice",
+    inStock: true,
+    designer: "Vyqen 3D Lab",
+    dimensions: "W 14cm × D 16cm × H 28cm",
+    materials: ["High-Impact Structural PLA+", "Reinforced Cantilever Spine", "Anti-Slip Silicone Base"],
+    description:
+      "The ultimate command center monolith. Neatly organizes two gaming controllers and a full-sized gaming or audiophile headset in a compact vertical footprint, saving desk space while showcasing your gear with sculptural presence.",
+    features: [
+      "Holds 2 gamepads (PS5, PS4, Xbox, Switch Pro) simultaneously",
+      "Wide-arch headset cradle distributes headband weight evenly",
+      "Integrated rear cable routing channel for clean charging",
+      "Solid anti-tip weighted foot with micro-suction silicone grip",
+    ],
+  },
+  {
+    id: "nexus-minimalist-controller-cradle",
+    name: "Nexus Minimalist Floating Controller Stand",
+    tagline: "Clean architectural curve engineered for universal gamepad fit.",
+    price: 28,
+    originalPrice: 38,
+    rating: 4.8,
+    reviewsCount: 29,
+    category: "Console Stand",
+    image: "https://images.unsplash.com/photo-1600080972464-8e5f35f63d08?auto=format&fit=crop&w=800&q=80",
+    secondaryImage: "https://images.unsplash.com/photo-1600080972464-8e5f35f63d08?auto=format&fit=crop&w=800&q=80",
+    gallery: [
+      "https://images.unsplash.com/photo-1600080972464-8e5f35f63d08?auto=format&fit=crop&w=800&q=80",
+    ],
+    badge: "New",
+    inStock: true,
+    designer: "Vyqen 3D Lab",
+    dimensions: "W 9cm × D 11cm × H 8cm",
+    materials: ["Matte Carbon Composite PLA", "Protective Micro-Foam"],
+    description:
+      "An ultra-clean, minimalist desk dock that makes your controller appear to float. Compatible with PS5, Xbox Series X/S, and custom pro controllers.",
+    features: [
+      "Universal ergonomic cradle contour",
+      "Minimalist Scandinavian-inspired curvature",
+      "High scratch-resistance matte carbon-grain texture",
+      "Non-slip silicone micro-feet",
+    ],
+  },
+  {
+    id: "valkyrie-headset-controller-dock",
+    name: "Valkyrie Desk Commander Headset & Pad Dock",
+    tagline: "Compact side-by-side dock with discrete charging wire guides.",
+    price: 46,
+    originalPrice: 60,
+    rating: 4.9,
+    reviewsCount: 36,
+    category: "Console Stand",
+    image: "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=800&q=80",
+    secondaryImage: "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=800&q=80",
+    gallery: [
+      "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=800&q=80",
+    ],
+    badge: "Limited Edition",
+    inStock: true,
+    designer: "Vyqen 3D Lab",
+    dimensions: "W 15cm × D 14cm × H 25cm",
+    materials: ["Matte Obsidian Bio-Polymer", "Spun Brass Balance Ring"],
+    description:
+      "A balanced workstation accessory designed for audiophiles and gamers who demand clean surfaces and protected headset cushions.",
+    features: [
+      "Curved headrest prevents foam indentation",
+      "Single controller dock with quick pick-up angle",
+      "Heavy weighted brass internal core",
+      "Stealth cable pass-through port",
     ],
   },
 ];

@@ -11,10 +11,9 @@ import {
   HeartIcon,
   MenuIcon,
   XIcon,
-  SparklesIcon,
 } from "./Icons";
 
-const emptySubscribe = () => () => {};
+const emptySubscribe = () => () => { };
 
 export function Navbar() {
   const pathname = usePathname();
@@ -34,7 +33,7 @@ export function Navbar() {
   const navLinks = [
     { name: "Home", href: "/" },
     { name: "Collection", href: "/products" },
-    { name: "Lookbook", href: "/lookbook" },
+    // { name: "Lookbook", href: "/lookbook" },
     { name: "About Us", href: "/about" },
     { name: "Contact", href: "/contact" },
   ];
@@ -42,7 +41,7 @@ export function Navbar() {
   return (
     <>
       {/* Top Luxury Announcement Bar */}
-      <div className="bg-gradient-to-r from-orange-700 via-amber-600 to-orange-700 text-amber-50 text-[11px] py-2 px-4 text-center tracking-widest uppercase font-medium flex items-center justify-center gap-2 border-b border-orange-500/30">
+      {/* <div className="bg-gradient-to-r from-orange-700 via-amber-600 to-orange-700 text-amber-50 text-[11px] py-2 px-4 text-center tracking-widest uppercase font-medium flex items-center justify-center gap-2 border-b border-orange-500/30">
         <SparklesIcon className="w-3.5 h-3.5 text-amber-200 shrink-0" />
         <span>
           Bespoke Architectural Lighting &bull; Enjoy 15% Off With Code{" "}
@@ -51,15 +50,14 @@ export function Navbar() {
           </strong>
         </span>
         <SparklesIcon className="w-3.5 h-3.5 text-amber-200 shrink-0" />
-      </div>
+      </div> */}
 
       {/* Main Sticky Navbar */}
       <header
-        className={`sticky top-0 z-40 transition-all duration-300 ${
-          scrolled
-            ? "bg-stone-950/90 backdrop-blur-xl border-b border-orange-500/20 shadow-xl shadow-orange-950/20 py-3.5"
-            : "bg-stone-950/60 backdrop-blur-md border-b border-orange-500/10 py-5"
-        }`}
+        className={`sticky top-0 z-40 transition-all duration-300 ${scrolled
+          ? "bg-stone-950/90 backdrop-blur-xl border-b border-orange-500/20 shadow-xl shadow-orange-950/20 py-3.5"
+          : "bg-stone-950/60 backdrop-blur-md border-b border-orange-500/10 py-5"
+          }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
@@ -87,9 +85,6 @@ export function Navbar() {
                 <span className="font-serif text-xl tracking-[0.2em] font-light text-stone-100 group-hover:text-orange-300 transition-colors">
                   VYQEN
                 </span>
-                <span className="text-[9px] tracking-[0.35em] text-orange-400/90 uppercase font-medium">
-                  Atelier Luminaire
-                </span>
               </div>
             </Link>
 
@@ -101,11 +96,10 @@ export function Navbar() {
                   <Link
                     key={link.name}
                     href={link.href}
-                    className={`relative text-xs uppercase tracking-[0.18em] font-medium transition-all py-1.5 ${
-                      isActive
-                        ? "text-orange-400 font-semibold"
-                        : "text-stone-300 hover:text-orange-300"
-                    }`}
+                    className={`relative text-xs uppercase tracking-[0.18em] font-medium transition-all py-1.5 ${isActive
+                      ? "text-orange-400 font-semibold"
+                      : "text-stone-300 hover:text-orange-300"
+                      }`}
                   >
                     {link.name}
                     {isActive && (
@@ -170,11 +164,10 @@ export function Navbar() {
                     key={link.name}
                     href={link.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`text-sm uppercase tracking-widest py-2 px-3 rounded-xl transition-colors ${
-                      isActive
-                        ? "bg-orange-600/20 text-orange-400 font-semibold border border-orange-500/30"
-                        : "text-stone-300 hover:bg-stone-900 hover:text-orange-300"
-                    }`}
+                    className={`text-sm uppercase tracking-widest py-2 px-3 rounded-xl transition-colors ${isActive
+                      ? "bg-orange-600/20 text-orange-400 font-semibold border border-orange-500/30"
+                      : "text-stone-300 hover:bg-stone-900 hover:text-orange-300"
+                      }`}
                   >
                     {link.name}
                   </Link>

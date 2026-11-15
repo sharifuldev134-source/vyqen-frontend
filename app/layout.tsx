@@ -8,7 +8,6 @@ import { SearchModal } from "@/components/SearchModal";
 import { QuickViewModal } from "@/components/QuickViewModal";
 import { CheckoutModal } from "@/components/CheckoutModal";
 import { Toast } from "@/components/Toast";
-import { AtmosphereTuner } from "@/components/AtmosphereTuner";
 
 export const metadata: Metadata = {
   title: "VYQEN LUMINAIRE | Architectural Designer Lamps & Lighting Atelier",
@@ -33,7 +32,6 @@ export default function RootLayout({
           <SearchModal />
           <QuickViewModal />
           <CheckoutModal />
-          <AtmosphereTuner />
           <Toast />
         </CartProvider>
       </body>

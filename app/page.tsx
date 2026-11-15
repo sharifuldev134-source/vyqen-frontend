@@ -8,11 +8,11 @@ import { ProductCard } from "@/components/ProductCard";
 import { HotspotLookbook } from "@/components/HotspotLookbook";
 import { PullCordLamp } from "@/components/PullCordLamp";
 import { LampCarousel3D } from "@/components/LampCarousel3D";
+import { ConsoleStandsSection } from "@/components/ConsoleStandsSection";
 import {
   LampIcon,
   SparklesIcon,
   ArrowRightIcon,
-  StarIcon,
   ShieldCheckIcon,
 } from "@/components/Icons";
 
@@ -58,6 +58,7 @@ export default function HomePage() {
     if (activeTab === "Best Sellers") return p.badge === "Best Seller";
     if (activeTab === "Pendants") return p.category === "Pendant Light";
     if (activeTab === "Table Lamps") return p.category === "Table Lamp";
+    if (activeTab === "3D Stands") return p.category === "Console Stand";
     return true;
   });
 
@@ -166,7 +167,7 @@ export default function HomePage() {
 
           {/* Filter Pills */}
           <div className="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0">
-            {["All", "Best Sellers", "Table Lamps", "Pendants"].map((tab) => (
+            {["All", "Best Sellers", "3D Stands", "Table Lamps", "Pendants"].map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
@@ -189,6 +190,9 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+
+      {/* 3.5. 3D PRINTED CONSOLE & CONTROLLER STANDS ATELIER */}
+      <ConsoleStandsSection />
 
       {/* 4. INTERACTIVE ROOM MOOD VISUALIZER */}
       <section className="bg-stone-900/60 border-y border-orange-500/20 py-20">
@@ -364,72 +368,6 @@ export default function HomePage() {
 
       {/* 6. EDITORIAL HOTSPOT LOOKBOOK */}
       <HotspotLookbook />
-
-      {/* 7. COLLECTOR REVIEWS & ACCLAIM */}
-      <section className="bg-stone-900/40 border-y border-orange-500/20 py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-xl mx-auto mb-12">
-            <span className="text-xs uppercase tracking-[0.25em] text-orange-400 font-semibold">
-              Collector Acclaim
-            </span>
-            <h2 className="font-serif text-3xl font-light text-stone-100 mt-2">
-              Words From Private Interiors
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {[
-              {
-                quote:
-                  "The Solis Table Lamp is mesmerizing at dusk. Its warm amber glow transforms our penthouse living room into an oasis of calm after hectic corporate days.",
-                author: "Sarah H.",
-                location: "Gulshan 2, Dhaka",
-                lamp: "Solis Amber Luminaire",
-              },
-              {
-                quote:
-                  "As an architect, lighting specification is everything. Vyqen’s brass work and zero-flicker dimming outshine European brands at double the commission.",
-                author: "Tariq K., Architect",
-                location: "London & Manhattan",
-                lamp: "Helios Chandelier",
-              },
-              {
-                quote:
-                  "The tactile terracotta feel of the Terra beacon is extraordinary. We carry it between our dining room and our outdoor terrace every evening.",
-                author: "Camille Laurent",
-                location: "Paris, France",
-                lamp: "Terra Cordless Lantern",
-              },
-            ].map((t, idx) => (
-              <div
-                key={idx}
-                className="bg-stone-950/70 p-8 rounded-3xl border border-orange-500/20 shadow-xl flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex text-amber-400 mb-4">
-                    {[...Array(5)].map((_, i) => (
-                      <StarIcon key={i} className="w-4 h-4" />
-                    ))}
-                  </div>
-                  <p className="text-xs sm:text-sm text-stone-300 leading-relaxed italic">
-                    &ldquo;{t.quote}&rdquo;
-                  </p>
-                </div>
-
-                <div className="pt-6 border-t border-stone-800 mt-6">
-                  <h4 className="font-serif text-sm font-medium text-stone-100">
-                    {t.author}
-                  </h4>
-                  <div className="flex items-center justify-between text-[11px] text-stone-400 mt-1">
-                    <span>{t.location}</span>
-                    <span className="text-orange-400">{t.lamp}</span>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* 7. VIP INNER CIRCLE BANNER */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

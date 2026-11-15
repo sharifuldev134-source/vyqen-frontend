@@ -120,24 +120,27 @@ export function QuickViewModal() {
                 {product.description}
               </p>
 
-              {/* Color Temperature Selector */}
+              {/* Option Selector: Colorway for Stands, Temp for Lamps */}
               <div className="mt-4">
                 <label className="text-xs font-medium text-stone-300 flex items-center gap-1.5 mb-2">
                   <SparklesIcon className="w-3.5 h-3.5 text-orange-400" />
-                  Atmosphere Temperature:
+                  {product.category === "Console Stand" ? "3D Print Finish & Color:" : "Atmosphere Temperature:"}
                 </label>
-                <div className="grid grid-cols-2 gap-2 text-xs">
-                  {["2200K Candlelight", "2700K Warm Sunset"].map((temp) => (
+                <div className={`grid ${product.category === "Console Stand" ? "grid-cols-3" : "grid-cols-2"} gap-2 text-xs`}>
+                  {(product.category === "Console Stand"
+                    ? ["Matte Obsidian", "Atelier Terracotta", "Alpine White"]
+                    : ["2200K Candlelight", "2700K Warm Sunset"]
+                  ).map((opt) => (
                     <button
-                      key={temp}
-                      onClick={() => setSelectedTemp(temp)}
-                      className={`py-2 px-3 rounded-xl border text-center transition-all ${
-                        selectedTemp === temp
+                      key={opt}
+                      onClick={() => setSelectedTemp(opt)}
+                      className={`py-2 px-2.5 rounded-xl border text-center transition-all ${
+                        selectedTemp === opt
                           ? "bg-orange-600/20 border-orange-500 text-orange-200 font-medium"
                           : "bg-stone-800/60 border-stone-700/80 text-stone-400 hover:text-stone-200"
                       }`}
                     >
-                      {temp}
+                      {opt}
                     </button>
                   ))}
                 </div>
