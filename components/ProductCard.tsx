@@ -111,6 +111,7 @@ export function ProductCard({ product }: ProductCardProps) {
                 </span>
               )}
             </div>
+            {product.rating > 0 && (
             <div className="flex items-center gap-1.5 text-[11px] text-stone-400 mt-0.5">
               <div className="flex text-amber-400">
                 <StarIcon className="w-3 h-3" />
@@ -118,6 +119,7 @@ export function ProductCard({ product }: ProductCardProps) {
               <span className="font-medium text-stone-300">{product.rating}</span>
               <span>({product.reviewsCount})</span>
             </div>
+            )}
           </div>
 
           <Link

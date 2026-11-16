@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { PRODUCTS } from "@/data/products";
+import { useGetAllProductsQuery } from "@/redux/api/productApi";
+import { useGetAllCategoriesQuery } from "@/redux/api/categoryApi";
+import { Spinner } from "@/components/Spinner";
 import { ProductCard } from "@/components/ProductCard";
 import { HotspotLookbook } from "@/components/HotspotLookbook";
 import { PullCordLamp } from "@/components/PullCordLamp";
@@ -22,6 +24,9 @@ export default function HomePage() {
 
   // Filter tabs for Featured section
   const [activeTab, setActiveTab] = useState<string>("All");
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const scrollTabs = (dir: 1 | -1) =>
+    tabsRef.current?.scrollBy({ left: dir * 240, behavior: "smooth" });
 
   // Room Visualizer State
   const [activeRoom, setActiveRoom] = useState<"living" | "dining" | "bedside" | "lounge">("living");
@@ -53,14 +58,21 @@ export default function HomePage() {
     },
   };
 
-  const filteredProducts = PRODUCTS.filter((p) => {
-    if (activeTab === "All") return true;
-    if (activeTab === "Best Sellers") return p.badge === "Best Seller";
-    if (activeTab === "Pendants") return p.category === "Pendant Light";
-    if (activeTab === "Table Lamps") return p.category === "Table Lamp";
-    if (activeTab === "3D Stands") return p.category === "Console Stand";
-    return true;
-  });
+  const { data: apiProducts, isLoading: productsLoading } = useGetAllProductsQuery();
+  const { data: categoriesData } = useGetAllCategoriesQuery();
+  const lightingTabs = [
+    "All",
+    "Best Sellers",
+    ...(categoriesData?.data ?? []).filter((c) => c.isActive && c.type !== "gaming").map((c) => c.name),
+  ];
+
+  const filteredProducts = (apiProducts ?? [])
+    .filter((p) => !p.isGaming)
+    .filter((p) => {
+      if (activeTab === "All") return true;
+      if (activeTab === "Best Sellers") return p.badge?.toLowerCase() === "best seller";
+      return p.category === activeTab;
+    });
 
   return (
     <div className="space-y-28 pb-24">
@@ -138,8 +150,16 @@ export default function HomePage() {
           </div>
 
           {/* Filter Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0">
-            {["All", "Best Sellers", "3D Stands", "Table Lamps", "Pendants"].map((tab) => (
+          <div className="flex items-center gap-2 min-w-0 sm:max-w-[60%]">
+            <button
+              onClick={() => scrollTabs(-1)}
+              aria-label="Scroll categories left"
+              className="shrink-0 p-2 rounded-full bg-stone-900/80 hover:bg-stone-800 text-stone-300 hover:text-orange-400 border border-stone-800 transition-colors cursor-pointer"
+            >
+              <ArrowRightIcon className="w-4 h-4 rotate-180" />
+            </button>
+          <div ref={tabsRef} className="flex items-center gap-2 overflow-x-auto scrollbar-none">
+            {lightingTabs.map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
@@ -153,14 +173,26 @@ export default function HomePage() {
               </button>
             ))}
           </div>
+            <button
+              onClick={() => scrollTabs(1)}
+              aria-label="Scroll categories right"
+              className="shrink-0 p-2 rounded-full bg-stone-900/80 hover:bg-stone-800 text-stone-300 hover:text-orange-400 border border-stone-800 transition-colors cursor-pointer"
+            >
+              <ArrowRightIcon className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* Product Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {filteredProducts.slice(0, 8).map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        {productsLoading ? (
+          <Spinner />
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {filteredProducts.slice(0, 8).map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        )}
       </section>
 
       {/* 3.5. 3D PRINTED CONSOLE & CONTROLLER STANDS ATELIER */}

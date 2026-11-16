@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useCart } from "@/context/CartContext";
+import { useCreateOrderMutation } from "@/redux/api/orderApi";
 import { XIcon, CheckIcon, ShieldCheckIcon, TruckIcon } from "./Icons";
 
 export function CheckoutModal() {
@@ -27,21 +28,80 @@ export function CheckoutModal() {
     deliveryZone: "inside" as "inside" | "outside",
   });
   const [orderId, setOrderId] = useState("");
+  const [error, setError] = useState("");
+  const [createOrder] = useCreateOrderMutation();
 
   if (!isCheckoutOpen) return null;
+
+  // Close the modal and reset it so the next order starts from the form again.
+  const closeCheckout = () => {
+    setIsCheckoutOpen(false);
+    setStep("form");
+    setError("");
+    setOrderId("");
+  };
 
   const deliveryFee = formData.deliveryZone === "inside" ? 60 : 120;
   const netSubtotal = Math.max(0, cartSubtotal - discount);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError("");
     setStep("processing");
-    setTimeout(() => {
-      const generated = "VYQ-" + Math.floor(100000 + Math.random() * 900000);
-      setOrderId(generated);
+
+    const discountAmount = Math.round(discount);
+    try {
+      const res = await createOrder({
+        items: cart.map((item) => ({
+          productId: item.product.id,
+          quantity: item.quantity,
+          price: item.product.price,
+        })),
+        deliveryDestination: {
+          fullName: formData.name,
+          contactPhone: formData.phone,
+          email: formData.email || undefined,
+          city: formData.city,
+          streetAddress: formData.address,
+          orderNotes: formData.description || undefined,
+        },
+        pricing: {
+          subtotal: Math.round(cartSubtotal),
+          ...(discountAmount > 0 ? { discount: discountAmount } : {}),
+          deliveryArea: formData.deliveryZone === "inside" ? "inside_dhaka" : "outside_dhaka",
+          deliveryCharge: deliveryFee,
+          totalAmount: Math.round(netSubtotal) + deliveryFee,
+        },
+      }).unwrap();
+
+      const ref = res.data?.orderId ?? res.data?.orderNumber ?? res.data?._id ?? "";
+      setOrderId(ref);
       setStep("confirmed");
       clearCart();
-    }, 1800);
+    } catch (err) {
+      console.error("Order create failed:", err);
+      const e = err as {
+        status?: number | string;
+        originalStatus?: number;
+        data?: { message?: string; errorMessages?: { path: string; message: string }[] };
+      };
+
+      // Server accepted the order (2xx) but the body wasn't JSON — treat as success.
+      if (e?.status === "PARSING_ERROR" && e.originalStatus && e.originalStatus < 300) {
+        setOrderId("");
+        setStep("confirmed");
+        clearCart();
+        return;
+      }
+
+      const details = e?.data?.errorMessages?.map((m) => `${m.path}: ${m.message}`).join(", ");
+      setError(
+        details ||
+          e?.data?.message ||
+          (e?.status ? `Could not place your order (${e.status}). Please try again.` : "Could not place your order. Please try again.")
+      );
+      setStep("form");
+    }
   };
 
   return (
@@ -49,7 +109,7 @@ export function CheckoutModal() {
       <div
         className="fixed inset-0 bg-stone-950/75 backdrop-blur-md transition-opacity"
         onClick={() => {
-          if (step !== "processing") setIsCheckoutOpen(false);
+          if (step !== "processing") closeCheckout();
         }}
       />
 
@@ -69,7 +129,7 @@ export function CheckoutModal() {
           </div>
           {step !== "processing" && (
             <button
-              onClick={() => setIsCheckoutOpen(false)}
+              onClick={closeCheckout}
               className="p-1.5 rounded-lg text-stone-400 hover:text-stone-100 hover:bg-stone-800 transition-colors cursor-pointer"
             >
               <XIcon className="w-5 h-5" />
@@ -217,10 +277,16 @@ export function CheckoutModal() {
               <div className="pt-1.5 border-t border-stone-800 flex justify-between font-serif text-sm font-medium text-amber-300">
                 <span>Total Amount Due</span>
                 <span>
-                  ৳{(Math.round(netSubtotal * 120) + deliveryFee).toLocaleString()}
+                  ৳{(Math.round(netSubtotal) + deliveryFee).toLocaleString()}
                 </span>
               </div>
             </div>
+
+            {error && (
+              <p className="text-xs text-red-400 bg-red-950/30 border border-red-900/50 rounded-xl px-3 py-2">
+                {error}
+              </p>
+            )}
 
             <button
               type="submit"
@@ -262,10 +328,12 @@ export function CheckoutModal() {
             </div>
 
             <div className="bg-stone-950/70 p-4 rounded-2xl border border-stone-800 text-xs text-left space-y-2 max-w-sm mx-auto">
-              <div className="flex justify-between">
-                <span className="text-stone-400">Order Reference:</span>
-                <strong className="text-amber-300 font-mono">{orderId}</strong>
-              </div>
+              {orderId && (
+                <div className="flex justify-between">
+                  <span className="text-stone-400">Order Reference:</span>
+                  <strong className="text-amber-300 font-mono">{orderId}</strong>
+                </div>
+              )}
               <div className="flex justify-between">
                 <span className="text-stone-400">Shipping To:</span>
                 <span className="text-stone-200">{formData.city}, {formData.country}</span>
@@ -296,10 +364,7 @@ export function CheckoutModal() {
             </div>
 
             <button
-              onClick={() => {
-                setIsCheckoutOpen(false);
-                setStep("form");
-              }}
+              onClick={closeCheckout}
               className="px-6 py-2.5 rounded-full bg-orange-600 hover:bg-orange-500 text-white font-medium text-xs tracking-wider transition-all cursor-pointer shadow-lg shadow-orange-600/30"
             >
               Continue Exploring Collection

@@ -4,7 +4,9 @@ import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
-import { PRODUCTS, Product } from "@/data/products";
+import { Product } from "@/data/products";
+import { useGetAllProductsQuery } from "@/redux/api/productApi";
+import { Spinner } from "./Spinner";
 import {
   GamepadIcon,
   HeadphonesIcon,
@@ -19,33 +21,22 @@ import {
 
 export function ConsoleStandsSection() {
   const { addToCart, setQuickViewProduct, formatPrice, showToast } = useCart();
-  const [selectedFinishes, setSelectedFinishes] = useState<Record<string, string>>({
-    "apex-ps-symbols-controller-stand": "Matte Obsidian",
-    "sentinel-dual-controller-headset-tower": "Matte Obsidian",
-    "nexus-minimalist-controller-cradle": "Matte Obsidian",
-    "valkyrie-headset-controller-dock": "Matte Obsidian",
-  });
   const [addedId, setAddedId] = useState<string | null>(null);
 
-  // Filter stands from PRODUCTS
-  const stands = PRODUCTS.filter((p) => p.category === "Console Stand");
-
-  const handleFinishChange = (productId: string, finish: string) => {
-    setSelectedFinishes((prev) => ({
-      ...prev,
-      [productId]: finish,
-    }));
-  };
+  // Gaming products from the API (category type "gaming")
+  const { data: apiProducts, isLoading } = useGetAllProductsQuery();
+  const stands = (apiProducts ?? []).filter((p) => p.isGaming);
 
   const handleAddToCart = (product: Product) => {
-    const finish = selectedFinishes[product.id] || "Matte Obsidian";
-    addToCart(product, 1, finish);
-    showToast(`${product.name} (${finish}) added to your Atelier Bag`);
+    addToCart(product, 1);
+    showToast(`${product.name} added to your Atelier Bag`);
     setAddedId(product.id);
     setTimeout(() => {
       setAddedId(null);
     }, 1500);
   };
+
+  if (!isLoading && stands.length === 0) return null;
 
   return (
     <section className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -80,9 +71,9 @@ export function ConsoleStandsSection() {
       </div>
 
       {/* Main Showcase Grid */}
+      {isLoading && <Spinner />}
       <div className="relative grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {stands.map((stand) => {
-          const currentFinish = selectedFinishes[stand.id] || "Matte Obsidian";
           const isJustAdded = addedId === stand.id;
 
           return (
@@ -146,7 +137,7 @@ export function ConsoleStandsSection() {
               <div className="p-5 flex-1 flex flex-col justify-between space-y-3.5 bg-gradient-to-b from-stone-900/95 to-stone-950">
                 <div>
                   <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-orange-400 font-medium">
-                    <span>{stand.designer}</span>
+                    <span>{stand.designer || stand.category}</span>
                     <span className="text-stone-400">{stand.dimensions}</span>
                   </div>
 
@@ -159,37 +150,6 @@ export function ConsoleStandsSection() {
                   <p className="text-xs text-stone-400 mt-1 line-clamp-2 leading-relaxed">
                     {stand.tagline}
                   </p>
-                </div>
-
-                {/* 3D Print Finish Colorway Selector */}
-                <div className="pt-2 border-t border-stone-800/60">
-                  <span className="text-[10px] uppercase tracking-wider text-stone-400 block mb-1.5">
-                    Select Finish: <strong className="text-stone-200">{currentFinish}</strong>
-                  </span>
-                  <div className="flex items-center gap-1.5">
-                    {[
-                      { name: "Matte Obsidian", color: "#1F1F23" },
-                      { name: "Atelier Terracotta", color: "#EA580C" },
-                      { name: "Alpine White", color: "#E5E5E5" },
-                    ].map((fin) => (
-                      <button
-                        key={fin.name}
-                        onClick={() => handleFinishChange(stand.id, fin.name)}
-                        title={fin.name}
-                        className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] transition-all cursor-pointer border ${
-                          currentFinish === fin.name
-                            ? "bg-stone-800 border-orange-500 text-stone-100 font-medium shadow-sm"
-                            : "bg-stone-950/60 border-stone-800 text-stone-400 hover:text-stone-300 hover:border-stone-700"
-                        }`}
-                      >
-                        <span
-                          className="w-2.5 h-2.5 rounded-full border border-stone-600 shrink-0"
-                          style={{ backgroundColor: fin.color }}
-                        />
-                        <span className="truncate max-w-[70px]">{fin.name.split(" ")[0]}</span>
-                      </button>
-                    ))}
-                  </div>
                 </div>
 
                 {/* Price & Add to Cart Action */}
@@ -205,11 +165,13 @@ export function ConsoleStandsSection() {
                         </span>
                       )}
                     </div>
-                    <div className="flex items-center gap-1 text-[11px] text-stone-400 mt-0.5">
-                      <StarIcon className="w-3 h-3 text-amber-400 fill-current" />
-                      <span className="text-stone-300 font-medium">{stand.rating}</span>
-                      <span>({stand.reviewsCount})</span>
-                    </div>
+                    {stand.rating > 0 && (
+                      <div className="flex items-center gap-1 text-[11px] text-stone-400 mt-0.5">
+                        <StarIcon className="w-3 h-3 text-amber-400 fill-current" />
+                        <span className="text-stone-300 font-medium">{stand.rating}</span>
+                        <span>({stand.reviewsCount})</span>
+                      </div>
+                    )}
                   </div>
 
                   <button

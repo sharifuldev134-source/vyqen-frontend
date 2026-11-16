@@ -44,7 +44,7 @@ interface CartContextType {
 
   currency: Currency;
   setCurrency: (c: Currency) => void;
-  formatPrice: (amountInUSD: number) => string;
+  formatPrice: (amount: number) => string;
 
   ambiance: Ambiance;
   setAmbiance: (a: Ambiance) => void;
@@ -126,8 +126,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   // Format Price in Bangladeshi Taka (BDT ৳)
   const formatPrice = (amount: number): string => {
-    const bdt = Math.round(amount * 120);
-    return `৳${bdt.toLocaleString()}`;
+    return `৳${Math.round(amount).toLocaleString()}`;
   };
 
   // Save to local storage

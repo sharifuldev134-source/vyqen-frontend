@@ -691,9 +691,6 @@
   .max-w-7xl {
     max-width: var(--container-7xl);
   }
-  .max-w-\[70px\] {
-    max-width: 70px;
-  }
   .max-w-full {
     max-width: 100%;
   }
@@ -738,6 +735,9 @@
     --tw-scale-y: 105%;
     --tw-scale-z: 105%;
     scale: var(--tw-scale-x) var(--tw-scale-y);
+  }
+  .rotate-180 {
+    rotate: 180deg;
   }
   .transform {
     transform: var(--tw-rotate-x, ) var(--tw-rotate-y, ) var(--tw-rotate-z, ) var(--tw-skew-x, ) var(--tw-skew-y, );
@@ -1753,6 +1753,9 @@
   .py-24 {
     padding-block: calc(var(--spacing) * 24);
   }
+  .py-40 {
+    padding-block: calc(var(--spacing) * 40);
+  }
   .pt-1 {
     padding-top: var(--spacing);
   }
@@ -1973,6 +1976,12 @@
   .text-orange-200 {
     color: var(--color-orange-200);
   }
+  .text-orange-200\/80 {
+    color: color-mix(in srgb, oklch(90.1% 0.076 70.697) 80%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      color: color-mix(in oklab, var(--color-orange-200) 80%, transparent);
+    }
+  }
   .text-orange-300 {
     color: var(--color-orange-300);
   }
@@ -1990,6 +1999,9 @@
     @supports (color: color-mix(in lab, red, red)) {
       color: color-mix(in oklab, var(--color-orange-400) 90%, transparent);
     }
+  }
+  .text-red-400 {
+    color: var(--color-red-400);
   }
   .text-stone-100 {
     color: var(--color-stone-100);
@@ -2332,9 +2344,6 @@
         border-color: color-mix(in oklab, var(--color-orange-500) 60%, transparent);
       }
     }
-    .hover\:border-stone-700:hover {
-      border-color: var(--color-stone-700);
-    }
     .hover\:bg-orange-500:hover {
       background-color: var(--color-orange-500);
     }
@@ -2445,6 +2454,12 @@
     --tw-outline-style: none;
     outline-style: none;
   }
+  .disabled\:cursor-not-allowed:disabled {
+    cursor: not-allowed;
+  }
+  .disabled\:opacity-50:disabled {
+    opacity: 50%;
+  }
   @media (width >= 40rem) {
     .sm\:col-span-2 {
       grid-column: span 2 / span 2;
@@ -2472,6 +2487,9 @@
     }
     .sm\:w-auto {
       width: auto;
+    }
+    .sm\:max-w-\[60\%\] {
+      max-width: 60%;
     }
     .sm\:flex-none {
       flex: none;
@@ -2540,9 +2558,6 @@
     }
     .sm\:px-6 {
       padding-inline: calc(var(--spacing) * 6);
-    }
-    .sm\:pb-0 {
-      padding-bottom: 0px;
     }
     .sm\:text-left {
       text-align: left;
@@ -2751,6 +2766,13 @@
 }
 .animate-pulse-warmth {
   animation: pulseWarmth 6s ease-in-out infinite;
+}
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }
 @property --tw-translate-x {
   syntax: "*";

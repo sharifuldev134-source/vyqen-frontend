@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./compiled.css";
+import StoreProvider from "@/redux/StoreProvider";
 import { CartProvider } from "@/context/CartContext";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -24,6 +25,7 @@ export default function RootLayout({
   return (
     <html lang="en" data-scroll-behavior="smooth" className="h-full antialiased scroll-smooth" suppressHydrationWarning>
       <body className="min-h-full flex flex-col warm-mesh selection:bg-orange-500 selection:text-white" suppressHydrationWarning>
+        <StoreProvider>
         <CartProvider>
           <Navbar />
           <main className="flex-1">{children}</main>
@@ -34,6 +36,7 @@ export default function RootLayout({
           <CheckoutModal />
           <Toast />
         </CartProvider>
+        </StoreProvider>
       </body>
     </html>
   );

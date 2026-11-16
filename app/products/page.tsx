@@ -4,9 +4,12 @@ import React, { useState, useMemo, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { PRODUCTS, Product } from "@/data/products";
+import { Product } from "@/data/products";
+import { Spinner } from "@/components/Spinner";
 import { ProductCard } from "@/components/ProductCard";
 import { useCart } from "@/context/CartContext";
+import { useGetAllProductsQuery } from "@/redux/api/productApi";
+import { useGetAllCategoriesQuery } from "@/redux/api/categoryApi";
 import {
   SearchIcon,
   SlidersIcon,
@@ -47,18 +50,26 @@ function ProductsContent() {
   const { addToCart, setQuickViewProduct, formatPrice, showToast } = useCart();
   const [addedId, setAddedId] = useState<string | null>(null);
 
-  const lightingCategories = ["All", "Table Lamp", "Pendant Light", "Floor Lamp", "Wall Sconce", "Ambient Art"];
-  const standCategories = ["All", "Dual & Headset Towers", "PlayStation Docks", "Minimalist Cradles"];
+  const { data: categoriesData } = useGetAllCategoriesQuery();
+  const { data: apiProducts, isLoading } = useGetAllProductsQuery();
+  const lightingCategories = useMemo(
+    () => ["All", ...(categoriesData?.data ?? []).filter((c) => c.isActive && c.type !== "gaming").map((c) => c.name)],
+    [categoriesData]
+  );
+  const standCategories = useMemo(
+    () => ["All", ...(categoriesData?.data ?? []).filter((c) => c.isActive && c.type === "gaming").map((c) => c.name)],
+    [categoriesData]
+  );
   const lightingMaterials = ["All", "Amber Glass", "Brass", "Terracotta", "Oak"];
 
   // Split products into two distinct collections
   const allLightingProducts = useMemo(
-    () => PRODUCTS.filter((p) => p.category !== "Console Stand"),
-    []
+    () => (apiProducts ?? []).filter((p) => !p.isGaming),
+    [apiProducts]
   );
   const allStandProducts = useMemo(
-    () => PRODUCTS.filter((p) => p.category === "Console Stand"),
-    []
+    () => (apiProducts ?? []).filter((p) => p.isGaming),
+    [apiProducts]
   );
 
   // Filtered lighting products
@@ -94,14 +105,7 @@ function ProductsContent() {
   const filteredStands = useMemo(() => {
     return allStandProducts
       .filter((p) => {
-        if (standCategory === "Dual & Headset Towers") {
-          if (!p.id.includes("dual") && !p.id.includes("headset")) return false;
-        } else if (standCategory === "PlayStation Docks") {
-          if (!p.id.includes("ps-symbols") && !p.name.includes("PS")) return false;
-        } else if (standCategory === "Minimalist Cradles") {
-          if (!p.id.includes("nexus") && !p.name.includes("Floating")) return false;
-        }
-
+        if (standCategory !== "All" && p.category !== standCategory) return false;
         if (search.trim()) {
           const q = search.toLowerCase();
           const matches =
@@ -328,11 +332,13 @@ function ProductsContent() {
             )}
           </div>
 
+          {isLoading ? <Spinner /> : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {filteredStands.map((stand) => (
               <ProductCard key={stand.id} product={stand} />
             ))}
           </div>
+          )}
 
           {/* 3D Print Engineering Badges */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-6 border-t border-stone-800">
@@ -369,7 +375,9 @@ function ProductsContent() {
             )}
           </div>
 
-          {filteredLighting.length === 0 ? (
+          {isLoading ? (
+            <Spinner />
+          ) : filteredLighting.length === 0 ? (
             <div className="py-20 text-center bg-stone-950/60 rounded-3xl border border-stone-800 p-8">
               <LampIcon className="w-8 h-8 text-orange-400 mx-auto mb-3" />
               <h3 className="font-serif text-lg text-stone-200">No luminaires match your criteria</h3>
@@ -414,11 +422,15 @@ function ProductsContent() {
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {filteredLighting.slice(0, 8).map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
+            {isLoading ? (
+              <Spinner />
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {filteredLighting.slice(0, 8).map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            )}
           </div>
 
           {/* SECTION 2: 3D PRINTED CONSOLE & CONTROLLER STANDS (SEPARATE DEDICATED SHOWCASE) */}
@@ -451,6 +463,7 @@ function ProductsContent() {
             </div>
 
             {/* 3D Stands Dedicated Grid with Custom Finish Indicators */}
+            {isLoading && <Spinner />}
             <div className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {filteredStands.map((stand) => {
                 const isJustAdded = addedId === stand.id;
@@ -534,11 +547,13 @@ function ProductsContent() {
                               </span>
                             )}
                           </div>
-                          <div className="flex items-center gap-1 text-[10px] text-stone-400">
-                            <StarIcon className="w-3 h-3 text-amber-400 fill-current" />
-                            <span className="text-stone-300 font-medium">{stand.rating}</span>
-                            <span>({stand.reviewsCount})</span>
-                          </div>
+                          {stand.rating > 0 && (
+                            <div className="flex items-center gap-1 text-[10px] text-stone-400">
+                              <StarIcon className="w-3 h-3 text-amber-400 fill-current" />
+                              <span className="text-stone-300 font-medium">{stand.rating}</span>
+                              <span>({stand.reviewsCount})</span>
+                            </div>
+                          )}
                         </div>
 
                         <button

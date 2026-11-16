@@ -10,7 +10,15 @@ export interface Product {
   image: string;
   secondaryImage: string;
   gallery: string[];
-  badge?: "Best Seller" | "Artisan Choice" | "New" | "Limited Edition";
+  badge?: string;
+  isGaming?: boolean;
+  isApi?: boolean;
+  stockStatusText?: string;
+  output?: string;
+  power?: string;
+  craft?: string;
+  warranty?: string;
+  isInsured?: boolean;
   inStock: boolean;
   designer: string;
   dimensions: string;
@@ -22,7 +30,7 @@ export interface Product {
   features: string[];
 }
 
-export const PRODUCTS: Product[] = [
+const RAW_PRODUCTS_USD: Product[] = [
   {
     id: "solis-amber-table-lamp",
     name: "Solis Amber Luminaire",
@@ -392,3 +400,10 @@ export const PRODUCTS: Product[] = [
   },
 ];
 
+// Local sample data is authored in USD; convert to BDT so every price in the app is in ৳.
+const USD_TO_BDT = 120;
+export const PRODUCTS: Product[] = RAW_PRODUCTS_USD.map((p) => ({
+  ...p,
+  price: p.price * USD_TO_BDT,
+  originalPrice: p.originalPrice ? p.originalPrice * USD_TO_BDT : undefined,
+}));

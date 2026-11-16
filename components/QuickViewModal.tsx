@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
-import { XIcon, StarIcon, ShoppingBagIcon, HeartIcon, SparklesIcon, ShieldCheckIcon, TruckIcon } from "./Icons";
+import { XIcon, ShoppingBagIcon, HeartIcon, ShieldCheckIcon, TruckIcon } from "./Icons";
 
 export function QuickViewModal() {
   const {
@@ -17,7 +17,6 @@ export function QuickViewModal() {
   } = useCart();
 
   const [activeImg, setActiveImg] = useState(0);
-  const [selectedTemp, setSelectedTemp] = useState("2700K Warm Sunset");
   const [qty, setQty] = useState(1);
 
   if (!quickViewProduct) return null;
@@ -83,23 +82,12 @@ export function QuickViewModal() {
             <div>
               <div className="flex items-center justify-between text-xs text-orange-400 font-medium tracking-wider uppercase">
                 <span>{product.category}</span>
-                <span className="text-stone-400">By {product.designer}</span>
+                {product.designer && <span className="text-stone-400">By {product.designer}</span>}
               </div>
 
               <h2 className="font-serif text-2xl font-normal text-stone-100 mt-1">
                 {product.name}
               </h2>
-
-              {/* Rating & Reviews */}
-              <div className="flex items-center gap-2 mt-2">
-                <div className="flex text-amber-400">
-                  {[...Array(5)].map((_, i) => (
-                    <StarIcon key={i} className="w-3.5 h-3.5" />
-                  ))}
-                </div>
-                <span className="text-xs text-stone-300 font-medium">{product.rating}</span>
-                <span className="text-xs text-stone-400">({product.reviewsCount} atelier reviews)</span>
-              </div>
 
               {/* Price */}
               <div className="flex items-baseline gap-3 mt-3">
@@ -111,8 +99,14 @@ export function QuickViewModal() {
                     {formatPrice(product.originalPrice)}
                   </span>
                 )}
-                <span className="text-xs text-emerald-400 font-medium ml-auto">
-                  In Stock (Ready to dispatch)
+                <span
+                  className={`text-xs font-medium ml-auto ${product.inStock ? "text-emerald-400" : "text-red-400"}`}
+                >
+                  {product.isApi
+                    ? product.inStock
+                      ? product.stockStatusText || "In Stock"
+                      : "Out of Stock"
+                    : "In Stock (Ready to dispatch)"}
                 </span>
               </div>
 
@@ -120,43 +114,28 @@ export function QuickViewModal() {
                 {product.description}
               </p>
 
-              {/* Option Selector: Colorway for Stands, Temp for Lamps */}
-              <div className="mt-4">
-                <label className="text-xs font-medium text-stone-300 flex items-center gap-1.5 mb-2">
-                  <SparklesIcon className="w-3.5 h-3.5 text-orange-400" />
-                  {product.category === "Console Stand" ? "3D Print Finish & Color:" : "Atmosphere Temperature:"}
-                </label>
-                <div className={`grid ${product.category === "Console Stand" ? "grid-cols-3" : "grid-cols-2"} gap-2 text-xs`}>
-                  {(product.category === "Console Stand"
-                    ? ["Matte Obsidian", "Atelier Terracotta", "Alpine White"]
-                    : ["2200K Candlelight", "2700K Warm Sunset"]
-                  ).map((opt) => (
-                    <button
-                      key={opt}
-                      onClick={() => setSelectedTemp(opt)}
-                      className={`py-2 px-2.5 rounded-xl border text-center transition-all ${
-                        selectedTemp === opt
-                          ? "bg-orange-600/20 border-orange-500 text-orange-200 font-medium"
-                          : "bg-stone-800/60 border-stone-700/80 text-stone-400 hover:text-stone-200"
-                      }`}
-                    >
-                      {opt}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
               {/* Specs chips */}
               <div className="mt-4 grid grid-cols-2 gap-2 text-[11px] text-stone-400 bg-stone-950/40 p-3 rounded-xl border border-stone-800">
-                <div>
-                  <strong className="text-stone-300">Output:</strong> {product.lumens}
-                </div>
-                <div>
-                  <strong className="text-stone-300">Power:</strong> {product.wattage}
-                </div>
-                <div className="col-span-2 line-clamp-1">
-                  <strong className="text-stone-300">Craft:</strong> {product.materials.join(", ")}
-                </div>
+                {product.lumens && (
+                  <div>
+                    <strong className="text-stone-300">Output:</strong> {product.lumens}
+                  </div>
+                )}
+                {product.wattage && (
+                  <div>
+                    <strong className="text-stone-300">Power:</strong> {product.wattage}
+                  </div>
+                )}
+                {product.materials.length > 0 && (
+                  <div className="col-span-2 line-clamp-1">
+                    <strong className="text-stone-300">Craft:</strong> {product.materials.join(", ")}
+                  </div>
+                )}
+                {product.warranty && (
+                  <div className="col-span-2">
+                    <strong className="text-stone-300">Warranty:</strong> {product.warranty}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -183,13 +162,14 @@ export function QuickViewModal() {
                 {/* Add to Bag */}
                 <button
                   onClick={() => {
-                    addToCart(product, qty, selectedTemp);
+                    addToCart(product, qty);
                     setQuickViewProduct(null);
                   }}
-                  className="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-medium text-xs tracking-wide shadow-lg shadow-orange-600/30 transition-all cursor-pointer"
+                  disabled={!product.inStock}
+                  className="flex-1 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-medium text-xs tracking-wide shadow-lg shadow-orange-600/30 transition-all cursor-pointer"
                 >
                   <ShoppingBagIcon className="w-4 h-4" />
-                  <span>Add to Bag • ${(product.price * qty).toFixed(0)}</span>
+                  <span>Add to Bag • {formatPrice(product.price * qty)}</span>
                 </button>
 
                 {/* Wishlist */}
@@ -215,12 +195,17 @@ export function QuickViewModal() {
                   View full specifications & lookbook &rarr;
                 </Link>
                 <div className="flex items-center gap-2 text-stone-500">
-                  <span className="flex items-center gap-1">
-                    <ShieldCheckIcon className="w-3.5 h-3.5 text-orange-400" /> 5y Warranty
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <TruckIcon className="w-3.5 h-3.5 text-orange-400" /> Insured
-                  </span>
+                  {(!product.isApi || product.warranty) && (
+                    <span className="flex items-center gap-1">
+                      <ShieldCheckIcon className="w-3.5 h-3.5 text-orange-400" />{" "}
+                      {product.isApi ? product.warranty : "5y Warranty"}
+                    </span>
+                  )}
+                  {(!product.isApi || product.isInsured) && (
+                    <span className="flex items-center gap-1">
+                      <TruckIcon className="w-3.5 h-3.5 text-orange-400" /> Insured
+                    </span>
+                  )}
                 </div>
               </div>
             </div>

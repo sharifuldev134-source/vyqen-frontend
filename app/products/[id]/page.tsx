@@ -5,13 +5,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { PRODUCTS } from "@/data/products";
+import { useGetAllProductsQuery, useGetSingleProductQuery } from "@/redux/api/productApi";
 import { useCart } from "@/context/CartContext";
+import { Spinner } from "@/components/Spinner";
 import { ProductCard } from "@/components/ProductCard";
 import {
-  StarIcon,
   ShoppingBagIcon,
   HeartIcon,
-  SparklesIcon,
   ShieldCheckIcon,
   TruckIcon,
   RotateCcwIcon,
@@ -23,13 +23,20 @@ export default function ProductDetailPage() {
   const params = useParams();
   const id = params?.id as string;
 
-  const product = PRODUCTS.find((p) => p.id === id);
+  const localProduct = PRODUCTS.find((p) => p.id === id);
+  const { data: apiProduct, isLoading } = useGetSingleProductQuery(id, { skip: !!localProduct });
+  const { data: apiProducts } = useGetAllProductsQuery();
+  const allProducts = [...(apiProducts ?? []), ...PRODUCTS];
+  const product = localProduct ?? apiProduct;
 
   const { addToCart, toggleWishlist, isInWishlist, formatPrice } = useCart();
   const [activeImg, setActiveImg] = useState(0);
-  const [selectedTemp, setSelectedTemp] = useState("2700K Warm Sunset");
   const [qty, setQty] = useState(1);
   const [activeTab, setActiveTab] = useState<"specs" | "craft" | "shipping">("specs");
+
+  if (!product && isLoading) {
+    return <Spinner className="py-40" />;
+  }
 
   if (!product) {
     return (
@@ -49,8 +56,8 @@ export default function ProductDetailPage() {
   }
 
   const isWish = isInWishlist(product.id);
-  const related = PRODUCTS.filter((p) => p.id !== product.id && p.category === product.category)
-    .concat(PRODUCTS.filter((p) => p.id !== product.id && p.category !== product.category))
+  const related = allProducts.filter((p) => p.id !== product.id && p.category === product.category)
+    .concat(allProducts.filter((p) => p.id !== product.id && p.category !== product.category))
     .slice(0, 4);
 
   return (
@@ -127,71 +134,44 @@ export default function ProductDetailPage() {
           <div>
             <div className="flex items-center justify-between text-xs uppercase tracking-[0.2em] text-orange-400 font-semibold">
               <span>{product.category}</span>
-              <span className="text-stone-400">By {product.designer}</span>
+              {product.designer && <span className="text-stone-400">By {product.designer}</span>}
             </div>
 
             <h1 className="font-serif text-3xl sm:text-4xl font-light text-stone-100 mt-2">
               {product.name}
             </h1>
 
-            {/* Rating */}
-            <div className="flex items-center gap-2 mt-3">
-              <div className="flex text-amber-400">
-                {[...Array(5)].map((_, i) => (
-                  <StarIcon key={i} className="w-4 h-4" />
-                ))}
-              </div>
-              <span className="text-xs font-semibold text-stone-200">{product.rating}</span>
-              <span className="text-xs text-stone-400">
-                ({product.reviewsCount} verified atelier commissions)
-              </span>
-            </div>
-
             {/* Price */}
             <div className="flex items-baseline gap-4 mt-4 pt-4 border-t border-stone-800">
               <span className="font-serif text-3xl font-normal text-amber-300">
-                ${product.price}
+                {formatPrice(product.price)}
               </span>
               {product.originalPrice && (
                 <span className="text-stone-400 line-through text-base">
-                  ${product.originalPrice}
+                  {formatPrice(product.originalPrice)}
                 </span>
               )}
-              <span className="text-xs text-emerald-400 font-medium ml-auto flex items-center gap-1">
-                <CheckIcon className="w-3.5 h-3.5" /> Hand-inspected & in stock
+              <span
+                className={`text-xs font-medium ml-auto flex items-center gap-1 ${
+                  product.inStock ? "text-emerald-400" : "text-red-400"
+                }`}
+              >
+                {product.inStock && <CheckIcon className="w-3.5 h-3.5" />}
+                {product.isApi
+                  ? product.inStock
+                    ? product.stockStatusText || "In Stock"
+                    : "Out of Stock"
+                  : "Hand-inspected & in stock"}
               </span>
             </div>
+
+            {product.isApi && product.tagline && (
+              <p className="text-sm text-orange-200/80 mt-2">{product.tagline}</p>
+            )}
 
             <p className="text-sm text-stone-300 leading-relaxed font-light mt-4">
               {product.description}
             </p>
-
-            {/* Light Temperature Selection */}
-            <div className="mt-6 p-4 rounded-2xl bg-stone-900/80 border border-orange-500/20 space-y-2.5">
-              <label className="text-xs font-medium text-stone-300 flex items-center justify-between">
-                <span className="flex items-center gap-1.5">
-                  <SparklesIcon className="w-3.5 h-3.5 text-orange-400" />
-                  Select Light Spectrum:
-                </span>
-                <span className="text-amber-300 font-mono text-[11px]">{selectedTemp}</span>
-              </label>
-
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                {["2200K Warm Candle", "2700K Sunset Amber"].map((t) => (
-                  <button
-                    key={t}
-                    onClick={() => setSelectedTemp(t)}
-                    className={`py-2 px-3 rounded-xl border text-center transition-all ${
-                      selectedTemp === t
-                        ? "bg-orange-600/30 border-orange-500 text-orange-200 font-semibold shadow-inner"
-                        : "bg-stone-950/60 border-stone-800 text-stone-400 hover:text-stone-200"
-                    }`}
-                  >
-                    {t}
-                  </button>
-                ))}
-              </div>
-            </div>
 
             {/* Key Features Bullet Points */}
             <div className="mt-6 space-y-2">
@@ -228,17 +208,36 @@ export default function ProductDetailPage() {
 
               {/* Add to Bag */}
               <button
-                onClick={() => addToCart(product, qty, selectedTemp)}
-                className="flex-1 py-4 px-6 rounded-2xl bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-medium text-xs uppercase tracking-widest shadow-xl shadow-orange-600/35 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                onClick={() => addToCart(product, qty)}
+                disabled={!product.inStock}
+                className="flex-1 disabled:opacity-50 disabled:cursor-not-allowed py-4 px-6 rounded-2xl bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-medium text-xs uppercase tracking-widest shadow-xl shadow-orange-600/35 transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <ShoppingBagIcon className="w-4 h-4" />
                 <span>
-                  {product.category === "Console Stand" ? "Order 3D Stand" : "Commission Luminaire"} • {formatPrice(product.price * qty)}
+                  {product.isGaming || product.category === "Console Stand" ? "Order 3D Stand" : "Commission Luminaire"} • {formatPrice(product.price * qty)}
                 </span>
               </button>
             </div>
 
             {/* Trust Assurances */}
+            {product.isApi ? (
+              (product.warranty || product.isInsured) && (
+                <div className="grid grid-cols-2 gap-2 pt-2 text-center text-[11px] text-stone-400">
+                  {product.isInsured && (
+                    <div className="p-2 rounded-xl bg-stone-900/40 border border-stone-800">
+                      <TruckIcon className="w-4 h-4 text-orange-400 mx-auto mb-1" />
+                      <span>Insured Courier</span>
+                    </div>
+                  )}
+                  {product.warranty && (
+                    <div className="p-2 rounded-xl bg-stone-900/40 border border-stone-800">
+                      <ShieldCheckIcon className="w-4 h-4 text-orange-400 mx-auto mb-1" />
+                      <span>{product.warranty}</span>
+                    </div>
+                  )}
+                </div>
+              )
+            ) : (
             <div className="grid grid-cols-3 gap-2 pt-2 text-center text-[11px] text-stone-400">
               <div className="p-2 rounded-xl bg-stone-900/40 border border-stone-800">
                 <TruckIcon className="w-4 h-4 text-orange-400 mx-auto mb-1" />
@@ -253,6 +252,7 @@ export default function ProductDetailPage() {
                 <span>30-Day Gallery Return</span>
               </div>
             </div>
+            )}
           </div>
         </div>
       </div>
@@ -283,11 +283,29 @@ export default function ProductDetailPage() {
         </div>
 
         <div className="pt-6">
-          {activeTab === "specs" && (
+          {activeTab === "specs" && product.isApi && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 text-xs">
+              {[
+                { label: "Output", value: product.output },
+                { label: "Power", value: product.power },
+                { label: "Craft", value: product.craft },
+                { label: "Warranty", value: product.warranty },
+              ]
+                .filter((x) => x.value)
+                .map((x) => (
+                  <div key={x.label} className="p-4 rounded-2xl bg-stone-950/60 border border-stone-800">
+                    <span className="text-stone-400 block mb-1">{x.label}:</span>
+                    <strong className="text-stone-100 font-medium">{x.value}</strong>
+                  </div>
+                ))}
+            </div>
+          )}
+
+          {activeTab === "specs" && !product.isApi && (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 text-xs">
               <div className="p-4 rounded-2xl bg-stone-950/60 border border-stone-800">
                 <span className="text-stone-400 block mb-1">Dimensions:</span>
-                <strong className="text-stone-100 font-medium">{product.dimensions}</strong>
+                <strong className="text-stone-100 font-medium">{product.dimensions || "—"}</strong>
               </div>
               <div className="p-4 rounded-2xl bg-stone-950/60 border border-stone-800">
                 <span className="text-stone-400 block mb-1">
@@ -318,7 +336,18 @@ export default function ProductDetailPage() {
             </div>
           )}
 
-          {activeTab === "craft" && (
+          {activeTab === "craft" && product.isApi && (
+            <div className="space-y-3 text-xs text-stone-300 max-w-3xl leading-relaxed">
+              {product.craft && (
+                <p>
+                  <strong>Craft:</strong> {product.craft}
+                </p>
+              )}
+              <p>{product.description}</p>
+            </div>
+          )}
+
+          {activeTab === "craft" && !product.isApi && (
             <div className="space-y-3 text-xs text-stone-300 max-w-3xl leading-relaxed">
               <p>
                 <strong>Handcrafted Components:</strong> {product.materials.join(" • ")}
@@ -329,7 +358,22 @@ export default function ProductDetailPage() {
             </div>
           )}
 
-          {activeTab === "shipping" && (
+          {activeTab === "shipping" && product.isApi && (
+            <div className="space-y-3 text-xs text-stone-300 max-w-3xl leading-relaxed">
+              {product.warranty && (
+                <p>
+                  <strong>Warranty:</strong> {product.warranty}
+                </p>
+              )}
+              <p>
+                <strong>Transit:</strong>{" "}
+                {product.isInsured ? "Insured courier delivery." : "Standard courier delivery."} Reliable express
+                delivery across Bangladesh.
+              </p>
+            </div>
+          )}
+
+          {activeTab === "shipping" && !product.isApi && (
             <div className="space-y-3 text-xs text-stone-300 max-w-3xl leading-relaxed">
               <p>
                 <strong>Insured White-Glove Transit:</strong> Packed in custom-molded recycled shock-absorbing packaging. Reliable express delivery across all 64 districts of Bangladesh.

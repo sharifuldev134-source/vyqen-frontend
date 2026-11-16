@@ -54,3 +54,12 @@
 .animate-pulse-warmth {
   animation: pulseWarmth 6s ease-in-out infinite;
 }
+
+/* Hide scrollbar while keeping scroll behavior */
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}

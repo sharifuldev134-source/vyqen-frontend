@@ -8,7 +8,7 @@ import { PRODUCTS } from "@/data/products";
 import { SearchIcon, XIcon, ArrowRightIcon } from "./Icons";
 
 export function SearchModal() {
-  const { isSearchOpen, setIsSearchOpen } = useCart();
+  const { isSearchOpen, setIsSearchOpen, formatPrice } = useCart();
   const [query, setQuery] = useState("");
 
   const filtered = useMemo(() => {
@@ -118,7 +118,7 @@ export function SearchModal() {
                   <p className="text-xs text-stone-400 line-clamp-1">{product.tagline}</p>
                 </div>
                 <div className="text-right shrink-0 flex items-center gap-3">
-                  <span className="font-semibold text-sm text-amber-300">${product.price}</span>
+                  <span className="font-semibold text-sm text-amber-300">{formatPrice(product.price)}</span>
                   <ArrowRightIcon className="w-4 h-4 text-stone-500 group-hover:text-orange-400 group-hover:translate-x-1 transition-all" />
                 </div>
               </Link>
