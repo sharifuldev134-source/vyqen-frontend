@@ -190,16 +190,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   };
 
   const toggleWishlist = (productId: string) => {
-    setWishlist((prev) => {
-      const exists = prev.includes(productId);
-      if (exists) {
-        showToast("Removed from your wishlist");
-        return prev.filter((id) => id !== productId);
-      } else {
-        showToast("Added to your wishlist");
-        return [...prev, productId];
-      }
-    });
+    const exists = wishlist.includes(productId);
+    setWishlist((prev) =>
+      prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId]
+    );
+    showToast(exists ? "Removed from your wishlist" : "Added to your wishlist");
   };
 
   const isInWishlist = (productId: string) => wishlist.includes(productId);

@@ -9,14 +9,11 @@ import { useGetAllProductsQuery } from "@/redux/api/productApi";
 import { Spinner } from "./Spinner";
 import {
   GamepadIcon,
-  HeadphonesIcon,
-  LayersIcon,
   ShoppingBagIcon,
   EyeIcon,
   StarIcon,
   CheckIcon,
   ArrowRightIcon,
-  ShieldCheckIcon,
 } from "./Icons";
 
 export function ConsoleStandsSection() {
@@ -186,73 +183,6 @@ export function ConsoleStandsSection() {
             </div>
           );
         })}
-      </div>
-
-      {/* 3D Print Engineering Integrity Badges */}
-      <div className="mt-12 grid grid-cols-2 md:grid-cols-4 gap-4">
-        {[
-          {
-            icon: LayersIcon,
-            title: "0.16mm Layer Precision",
-            desc: "Ultra-fine layer height eliminates harsh stepping for a continuous satin-matte aesthetic.",
-          },
-          {
-            icon: GamepadIcon,
-            title: "Zero-Stress Ergonomics",
-            desc: "Contoured analog stick clearance prevents stick drift and thumb pad wear.",
-          },
-          {
-            icon: ShieldCheckIcon,
-            title: "Weighted Anti-Slip Base",
-            desc: "Integrated core ballast & silicone micro-pads for seamless one-handed docking.",
-          },
-          {
-            icon: HeadphonesIcon,
-            title: "Cushion Safe Arcs",
-            desc: "Wide-radius headphone cradles distribute weight evenly to protect headband foams.",
-          },
-        ].map((feature, idx) => (
-          <div
-            key={idx}
-            className="p-5 rounded-2xl bg-stone-950/70 border border-orange-500/20 backdrop-blur-sm flex flex-col justify-between"
-          >
-            <div>
-              <span className="w-9 h-9 rounded-xl bg-orange-600/15 border border-orange-500/30 flex items-center justify-center text-orange-400 mb-3">
-                <feature.icon className="w-4 h-4" />
-              </span>
-              <h4 className="font-serif text-sm font-medium text-stone-100">
-                {feature.title}
-              </h4>
-              <p className="text-[11px] text-stone-400 mt-1 leading-relaxed">
-                {feature.desc}
-              </p>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Bespoke 3D Commission Banner */}
-      <div className="mt-8 rounded-2xl bg-gradient-to-r from-orange-950/60 via-stone-900/80 to-stone-950 border border-orange-500/30 p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <span className="w-11 h-11 rounded-2xl bg-orange-600/20 border border-orange-500/40 flex items-center justify-center text-orange-400 shrink-0">
-            <GamepadIcon className="w-6 h-6" />
-          </span>
-          <div>
-            <h4 className="font-serif text-base text-stone-100 font-medium">
-              Need a Custom Gamertag Engraved or Bespoke Colorway?
-            </h4>
-            <p className="text-xs text-stone-400 mt-0.5">
-              Our 3D print lab can emboss custom gamertags, team logos, and dual-extrusion neon tones upon request.
-            </p>
-          </div>
-        </div>
-
-        <Link
-          href="/contact"
-          className="px-5 py-2.5 rounded-full bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-medium text-xs tracking-wider uppercase transition-all shadow-md shadow-orange-600/30 shrink-0"
-        >
-          Commission Custom Stand &rarr;
-        </Link>
       </div>
     </section>
   );

@@ -13,9 +13,11 @@ import {
   ArrowRightIcon,
 } from "@/components/Icons";
 import { useCart } from "@/context/CartContext";
+import { useCreateContactMutation } from "@/redux/api/contactApi";
 
 export default function ContactPage() {
   const { showToast } = useCart();
+  const [createContact, { isLoading }] = useCreateContactMutation();
 
   const [formData, setFormData] = useState({
     name: "",
@@ -27,12 +29,29 @@ export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
   const [activeFaq, setActiveFaq] = useState<number | null>(0);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name || !formData.email || !formData.description) return;
+    const name = formData.name.trim();
+    const phone = formData.phone.trim();
+    const email = formData.email.trim();
+    const description = formData.description.trim();
+    if (!name || !phone || !description) return;
 
-    setSubmitted(true);
-    showToast("Message received. Our team will contact you shortly.");
+    try {
+      await createContact({
+        name,
+        phone,
+        description,
+        ...(email ? { email } : {}),
+      }).unwrap();
+      setSubmitted(true);
+      showToast("Message received. Our team will contact you shortly.");
+    } catch (err) {
+      const message =
+        (err as { data?: { message?: string } })?.data?.message ||
+        "Failed to send message. Please try again.";
+      showToast(message);
+    }
   };
 
   const faqs = [
@@ -97,7 +116,7 @@ export default function ContactPage() {
                 Message Received, {formData.name}
               </h3>
               <p className="text-xs text-stone-300 max-w-md mx-auto leading-relaxed">
-                Thank you for contacting us. We have received your message and will get back to you at <strong className="text-orange-400">{formData.email}</strong> shortly.
+                Thank you for contacting us. We have received your message and will get back to you at <strong className="text-orange-400">{formData.email.trim() || formData.phone}</strong> shortly.
               </p>
               <button
                 onClick={() => {
@@ -139,9 +158,10 @@ export default function ContactPage() {
                     />
                   </div>
                   <div>
-                    <label className="text-stone-300 block mb-1.5 font-medium">Email Address *</label>
+                    <label className="text-stone-300 block mb-1.5 font-medium">
+                      Email Address <span className="text-stone-500 font-normal">(Optional)</span>
+                    </label>
                     <input
-                      required
                       type="email"
                       placeholder="e.g. vyqen.tech@gmail.com"
                       value={formData.email}
@@ -152,9 +172,12 @@ export default function ContactPage() {
                 </div>
 
                 <div>
-                  <label className="text-stone-300 block mb-1.5 font-medium">Phone / WhatsApp Number</label>
+                  <label className="text-stone-300 block mb-1.5 font-medium">
+                    Phone / WhatsApp Number *
+                  </label>
                   <input
                     type="tel"
+                    required
                     placeholder="01904482088"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -179,9 +202,10 @@ export default function ContactPage() {
 
               <button
                 type="submit"
-                className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-medium text-xs uppercase tracking-widest transition-all shadow-xl shadow-orange-600/30 flex items-center justify-center gap-2 cursor-pointer"
+                disabled={isLoading}
+                className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-medium text-xs uppercase tracking-widest transition-all shadow-xl shadow-orange-600/30 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                <span>Send Message</span>
+                <span>{isLoading ? "Sending..." : "Send Message"}</span>
                 <ArrowRightIcon className="w-4 h-4" />
               </button>
 

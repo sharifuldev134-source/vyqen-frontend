@@ -60,7 +60,7 @@ export function CheckoutModal() {
         deliveryDestination: {
           fullName: formData.name,
           contactPhone: formData.phone,
-          email: formData.email || undefined,
+          email: formData.email.trim() || undefined,
           city: formData.city,
           streetAddress: formData.address,
           orderNotes: formData.description || undefined,
@@ -166,9 +166,10 @@ export function CheckoutModal() {
                   />
                 </div>
                 <div>
-                  <label className="text-stone-300 block mb-1 text-[11px]">Email Address</label>
+                  <label className="text-stone-300 block mb-1 text-[11px]">
+                    Email Address <span className="text-stone-500">(Optional)</span>
+                  </label>
                   <input
-                    required
                     type="email"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -360,7 +361,11 @@ export function CheckoutModal() {
 
             <div className="flex items-center justify-center gap-2 text-xs text-stone-400">
               <TruckIcon className="w-4 h-4 text-orange-400" />
-              <span>Tracking details sent to {formData.email}</span>
+              <span>
+                {formData.email
+                  ? `Tracking details sent to ${formData.email}`
+                  : `We will contact you at ${formData.phone}`}
+              </span>
             </div>
 
             <button

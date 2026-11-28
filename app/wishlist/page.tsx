@@ -1,10 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useCart } from "@/context/CartContext";
 import { PRODUCTS } from "@/data/products";
+import { useGetAllProductsQuery } from "@/redux/api/productApi";
 import {
   HeartIcon,
   ShoppingBagIcon,
@@ -18,7 +19,21 @@ import {
 export default function WishlistPage() {
   const { wishlist, toggleWishlist, addToCart, formatPrice } = useCart();
 
-  const savedProducts = PRODUCTS.filter((p) => wishlist.includes(p.id));
+  const { data: apiProducts, isLoading } = useGetAllProductsQuery();
+  // Wishlist lives in localStorage, so only read it after mount to avoid hydration mismatch.
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
+
+  const allProducts = [...(apiProducts ?? []), ...PRODUCTS];
+  const savedProducts = mounted
+    ? wishlist
+        .map((id) => allProducts.find((p) => p.id === id))
+        .filter((p): p is NonNullable<typeof p> => Boolean(p))
+    : [];
+  const isResolving = !mounted || (isLoading && wishlist.length > 0);
   const estimatedTotal = savedProducts.reduce((sum, p) => sum + p.price, 0);
 
   const handleAddAllToCart = () => {
@@ -51,7 +66,9 @@ export default function WishlistPage() {
       </div>
 
       {/* Main Content */}
-      {savedProducts.length === 0 ? (
+      {isResolving ? (
+        <div className="py-20 text-center text-sm text-stone-400">Loading your saved pieces…</div>
+      ) : savedProducts.length === 0 ? (
         <div className="py-20 text-center bg-stone-900/60 rounded-3xl border border-orange-500/20 p-8 max-w-xl mx-auto space-y-5">
           <div className="w-20 h-20 mx-auto rounded-full bg-orange-950/40 border border-orange-500/20 flex items-center justify-center text-orange-400">
             <HeartIcon className="w-9 h-9" />

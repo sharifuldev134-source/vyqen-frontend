@@ -7,7 +7,6 @@ import { useGetAllProductsQuery } from "@/redux/api/productApi";
 import { useGetAllCategoriesQuery } from "@/redux/api/categoryApi";
 import { Spinner } from "@/components/Spinner";
 import { ProductCard } from "@/components/ProductCard";
-import { HotspotLookbook } from "@/components/HotspotLookbook";
 import { PullCordLamp } from "@/components/PullCordLamp";
 import { LampCarousel3D } from "@/components/LampCarousel3D";
 import { ConsoleStandsSection } from "@/components/ConsoleStandsSection";
@@ -27,36 +26,6 @@ export default function HomePage() {
   const tabsRef = useRef<HTMLDivElement>(null);
   const scrollTabs = (dir: 1 | -1) =>
     tabsRef.current?.scrollBy({ left: dir * 240, behavior: "smooth" });
-
-  // Room Visualizer State
-  const [activeRoom, setActiveRoom] = useState<"living" | "dining" | "bedside" | "lounge">("living");
-
-  const roomData = {
-    living: {
-      title: "The Grand Living Salon",
-      desc: "Cast low-profile, indirect warm amber light across custom upholstery and textured walls without ceiling glare.",
-      recommendedLamp: "Arcadia Minimal Floor Arc & Solis Table Lamp",
-      image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=80",
-    },
-    dining: {
-      title: "Intimate Dining Atrium",
-      desc: "Float a luminous sunset canopy directly above your dinner table to encourage unhurried conversation.",
-      recommendedLamp: "Aurora Chandelier Orb & Helios Linear System",
-      image: "https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=1200&q=80",
-    },
-    bedside: {
-      title: "Twilight Bedside Sanctuary",
-      desc: "Circadian 2200K candle warmth that signals your body to unwind and quiet the evening mind.",
-      recommendedLamp: "Vesper Sunset Sconce & Nimbus Mushroom Lamp",
-      image: "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=1200&q=80",
-    },
-    lounge: {
-      title: "Private Library & Lounge",
-      desc: "Sculptural cordless ceramics and focused warm beams designed for reading without eye fatigue.",
-      recommendedLamp: "Terra Cordless Beacon & Dune Monolith",
-      image: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1200&q=80",
-    },
-  };
 
   const { data: apiProducts, isLoading: productsLoading } = useGetAllProductsQuery();
   const { data: categoriesData } = useGetAllCategoriesQuery();
@@ -113,7 +82,7 @@ export default function HomePage() {
                 href="/products"
                 className="w-full sm:w-auto px-8 py-4 rounded-full bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-medium text-sm tracking-widest uppercase shadow-xl shadow-orange-600/35 transition-all flex items-center justify-center gap-2 group cursor-pointer"
               >
-                <span>Explore Luminaires</span>
+                <span>Explore Lamp</span>
                 <ArrowRightIcon className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </Link>
               <Link
@@ -197,88 +166,6 @@ export default function HomePage() {
 
       {/* 3.5. 3D PRINTED CONSOLE & CONTROLLER STANDS ATELIER */}
       <ConsoleStandsSection />
-
-      {/* 4. INTERACTIVE ROOM MOOD VISUALIZER */}
-      <section className="bg-stone-900/60 border-y border-orange-500/20 py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <span className="text-xs uppercase tracking-[0.25em] text-orange-400 font-semibold">
-              Atmospheric Living
-            </span>
-            <h2 className="font-serif text-3xl sm:text-4xl font-light text-stone-100 mt-2">
-              Your Space, Your Story
-            </h2>
-            <p className="text-sm text-stone-300 mt-3 font-light">
-              Every room carries an emotion. Explore how warm amber luminescence shapes your sanctuary and tells your personal design story.
-            </p>
-          </div>
-
-          {/* Room Selector Pills */}
-          <div className="flex justify-center gap-2 sm:gap-4 flex-wrap mb-10">
-            {[
-              { id: "living", label: "Living Salon" },
-              { id: "dining", label: "Dining Atrium" },
-              { id: "bedside", label: "Bedside Sanctuary" },
-              { id: "lounge", label: "Private Lounge" },
-            ].map((r) => (
-              <button
-                key={r.id}
-                onClick={() => setActiveRoom(r.id as "living" | "dining" | "bedside" | "lounge")}
-                className={`px-5 py-2.5 rounded-full text-xs uppercase tracking-wider font-medium transition-all cursor-pointer ${
-                  activeRoom === r.id
-                    ? "bg-orange-600 text-white border border-orange-500 shadow-lg shadow-orange-600/30"
-                    : "bg-stone-950/60 hover:bg-stone-850 text-stone-300 border border-stone-800"
-                }`}
-              >
-                {r.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Visual Showcase Card */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-stone-950/80 rounded-3xl p-6 sm:p-10 border border-orange-500/25 shadow-2xl">
-            <div className="lg:col-span-7 relative aspect-video rounded-2xl overflow-hidden bg-stone-900 border border-stone-800">
-              <Image
-                src={roomData[activeRoom].image}
-                alt={roomData[activeRoom].title}
-                fill
-                className="object-cover transition-all duration-700"
-                sizes="(max-width: 1024px) 100vw, 700px"
-              />
-              <div className="absolute inset-0 bg-radial from-orange-500/15 via-transparent to-transparent pointer-events-none" />
-            </div>
-
-            <div className="lg:col-span-5 space-y-5">
-              <span className="text-xs uppercase tracking-widest text-orange-400 font-semibold">
-                Atmosphere Blueprint
-              </span>
-              <h3 className="font-serif text-2xl sm:text-3xl text-stone-100 font-light">
-                {roomData[activeRoom].title}
-              </h3>
-              <p className="text-sm text-stone-300 leading-relaxed">
-                {roomData[activeRoom].desc}
-              </p>
-
-              <div className="p-4 rounded-2xl bg-stone-900/80 border border-orange-500/20 text-xs">
-                <span className="text-stone-400 block mb-1">Recommended Configuration:</span>
-                <strong className="text-amber-300 font-medium">
-                  {roomData[activeRoom].recommendedLamp}
-                </strong>
-              </div>
-
-              <div className="pt-2">
-                <Link
-                  href="/contact"
-                  className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-orange-400 hover:text-orange-300 font-medium"
-                >
-                  <span>Request Architectural Lighting Layout</span>
-                  <ArrowRightIcon className="w-4 h-4" />
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* 5. CRAFTSMANSHIP & MATERIALITY */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -366,45 +253,6 @@ export default function HomePage() {
                 sizes="300px"
               />
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 6. EDITORIAL HOTSPOT LOOKBOOK */}
-      <HotspotLookbook />
-
-      {/* 7. VIP INNER CIRCLE BANNER */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-orange-950 via-stone-900 to-amber-950 border border-orange-500/40 p-8 sm:p-14 shadow-2xl">
-          <div className="relative z-10 max-w-2xl space-y-4">
-            <span className="text-xs uppercase tracking-[0.25em] text-orange-400 font-semibold">
-              Private Commission Program
-            </span>
-            <h2 className="font-serif text-3xl sm:text-4xl text-stone-100 font-light">
-              Designing a Luxury Residence or Boutique Hotel?
-            </h2>
-            <p className="text-sm text-stone-300 leading-relaxed font-light">
-              Connect with our master lighting architect for custom dimensioning, bespoke patinas, and trade-tier pricing for complete architectural commissions.
-            </p>
-            <div className="pt-4 flex flex-col sm:flex-row gap-4">
-              <Link
-                href="/contact"
-                className="px-8 py-3.5 rounded-full bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-medium text-xs uppercase tracking-widest transition-all shadow-lg shadow-orange-600/30 text-center"
-              >
-                Book Design Consultation
-              </Link>
-              <Link
-                href="/products"
-                className="px-8 py-3.5 rounded-full bg-stone-900/80 hover:bg-stone-800 text-stone-200 border border-stone-700 font-medium text-xs uppercase tracking-widest transition-colors text-center"
-              >
-                Browse All 2026 Pieces
-              </Link>
-            </div>
-          </div>
-
-          {/* Decorative Background Lamp Icon */}
-          <div className="absolute right-6 -bottom-10 opacity-10 text-orange-400 pointer-events-none hidden md:block">
-            <LampIcon className="w-80 h-80" />
           </div>
         </div>
       </section>

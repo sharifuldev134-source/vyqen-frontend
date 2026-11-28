@@ -1,10 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import React, { useEffect, useRef, useState, useCallback } from "react";
+import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { Product } from "@/data/products";
+import { useGetAllProductsQuery } from "@/redux/api/productApi";
 import {
   SparklesIcon,
   ShoppingBagIcon,
@@ -22,101 +23,41 @@ declare global {
 interface LampConfig {
   id: string;
   name: string;
-  category: "Table Lamp" | "Pendant Light" | "Floor Lamp" | "Wall Sconce" | "Ambient Art";
+  category: string;
   color: string;
   price: number;
-  originalPrice: number;
+  originalPrice?: number;
   blurb: string;
-  dome?: boolean;
-  globe?: boolean;
-  shade?: [number, number, number, number];
-  sy?: number;
-  rot45?: boolean;
+  product: Product;
 }
 
-const LAMPS_DATA: LampConfig[] = [
-  {
-    id: "luma-ember",
-    name: "Ember",
-    category: "Table Lamp",
-    color: "#FF6A1A",
-    shade: [0.35, 0.75, 0.8, 40],
-    sy: 0.65,
-    price: 89,
-    originalPrice: 110,
-    blurb: "A warm cone of light for reading corners.",
-  },
-  {
-    id: "luma-halo",
-    name: "Halo",
-    category: "Pendant Light",
-    color: "#F5F2EE",
-    dome: true,
-    price: 79,
-    originalPrice: 95,
-    blurb: "A soft dome that wraps the bulb in calm light.",
-  },
-  {
-    id: "luma-arc",
-    name: "Arc",
-    category: "Table Lamp",
-    color: "#7FB069",
-    shade: [0.55, 0.55, 0.8, 40],
-    sy: 0.65,
-    price: 95,
-    originalPrice: 120,
-    blurb: "A clean drum shade for desks and shelves.",
-  },
-  {
-    id: "luma-pebble",
-    name: "Pebble",
-    category: "Ambient Art",
-    color: "#FFD9A0",
-    globe: true,
-    price: 69,
-    originalPrice: 85,
-    blurb: "A frosted globe that glows like a small moon.",
-  },
-  {
-    id: "luma-tulip",
-    name: "Tulip",
-    category: "Floor Lamp",
-    color: "#E23D6B",
-    shade: [0.72, 0.25, 0.75, 40],
-    sy: 0.62,
-    price: 109,
-    originalPrice: 135,
-    blurb: "A flared tulip shade that throws light upward.",
-  },
-  {
-    id: "luma-prism",
-    name: "Prism",
-    category: "Wall Sconce",
-    color: "#8E5CF7",
-    shade: [0.6, 0.6, 0.75, 4],
-    sy: 0.62,
-    rot45: true,
-    price: 99,
-    originalPrice: 125,
-    blurb: "Four crisp faces and a sharp, modern glow.",
-  },
-  {
-    id: "luma-tower",
-    name: "Tower",
-    category: "Floor Lamp",
-    color: "#17C3B2",
-    shade: [0.38, 0.38, 1.1, 40],
-    sy: 0.75,
-    price: 119,
-    originalPrice: 145,
-    blurb: "A tall slim column for tight spaces.",
-  },
-];
+// Accent colours cycled across the products (glow, label stripe, pill dot)
+const ACCENT_COLORS = ["#FF6A1A", "#F5F2EE", "#7FB069", "#FFD9A0", "#E23D6B", "#8E5CF7", "#17C3B2"];
 
 export function LampCarousel3D() {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { addToCart, formatPrice, showToast } = useCart();
+
+  // Only products with the "NEW" badge from the API
+  const { data: apiProducts, isLoading } = useGetAllProductsQuery();
+  const LAMPS_DATA = useMemo<LampConfig[]>(
+    () =>
+      (apiProducts ?? [])
+        .filter((p) => p.badge?.trim().toUpperCase() === "NEW")
+        .map((p, i) => ({
+          color: ACCENT_COLORS[i % ACCENT_COLORS.length],
+          id: p.id,
+          name: p.name,
+          category: p.category,
+          price: p.price,
+          originalPrice: p.originalPrice,
+          blurb: p.tagline,
+          product: p,
+        })),
+    [apiProducts]
+  );
+  const lampCount = LAMPS_DATA.length;
 
   const [activeDetail, setActiveDetail] = useState<number | null>(null);
   const [activeLampLightOn, setActiveLampLightOn] = useState<boolean>(true);
@@ -210,45 +151,16 @@ export function LampCarousel3D() {
       // ignore
     }
 
-    // Convert to full Product object for Cart
-    const product: Product = {
-      id: lamp.id,
-      name: `${lamp.name} Luminaire`,
-      tagline: lamp.blurb,
-      price: lamp.price,
-      originalPrice: lamp.originalPrice,
-      rating: 4.9,
-      reviewsCount: 38,
-      category: lamp.category,
-      image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=800&q=80",
-      secondaryImage: "https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=800&q=80",
-      gallery: ["https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=800&q=80"],
-      badge: lamp.name === "Ember" ? "Best Seller" : lamp.name === "Tulip" ? "Limited Edition" : undefined,
-      inStock: true,
-      designer: "Vyqen Atelier",
-      dimensions: "H 38cm × W 24cm",
-      materials: ["Solid Spun Brass", "Architectural Glass", "Woven Cotton Cord"],
-      lumens: "680 lm",
-      colorTemperature: "2200K - 2700K Circadian Warmth",
-      wattage: "9W Integrated LED",
-      description: `${lamp.blurb} Hand-crafted in limited atelier batches with precision-balanced base and tactile pull-cord switch.`,
-      features: [
-        "Natural breeze pendulum pull-cord",
-        "Weighted spun brass base with anti-mar felt",
-        "Universal 100V–240V architectural driver",
-        "95+ High CRI for natural color rendering",
-      ],
-    };
-
-    addToCart(product, 1, "2700K Warm Sunset");
-    showToast(`${lamp.name} Luminaire added to your Atelier Bag`);
-  }, [addToCart, showToast]);
+    addToCart(lamp.product, 1);
+    showToast(`${lamp.name} added to your Atelier Bag`);
+  }, [addToCart, showToast, LAMPS_DATA]);
 
   // Main Three.js Scene Setup & Render Loop
   useEffect(() => {
     let isMounted = true;
     let animId: number;
     let cleanupEvents: () => void = () => {};
+    if (LAMPS_DATA.length === 0) return;
 
     function initScene(THREE: any) {
       if (!isMounted || !canvasRef.current || !containerRef.current) return;
@@ -314,8 +226,14 @@ export function LampCarousel3D() {
             x.fillStyle = c.color;
             x.fillRect(o, 8, 256, 10);
             x.fillStyle = "#ffffff";
-            x.font = "900 42px Arial Black, Arial, sans-serif";
-            x.fillText(c.name.toUpperCase(), o + 128, 64);
+            const label = c.name.toUpperCase();
+            let fs = 42;
+            x.font = `900 ${fs}px Arial Black, Arial, sans-serif`;
+            while (fs > 16 && x.measureText(label).width > 236) {
+              fs -= 2;
+              x.font = `900 ${fs}px Arial Black, Arial, sans-serif`;
+            }
+            x.fillText(label, o + 128, 64, 240);
             x.fillStyle = "#ffaa66";
             x.font = "700 16px Arial, sans-serif";
             x.fillText("VYQEN · 9W · E27", o + 128, 90);
@@ -330,10 +248,24 @@ export function LampCarousel3D() {
         return t;
       }
 
+      // Smaller Cloudinary variant for textures
+      const texUrl = (url: string) =>
+        url.includes("res.cloudinary.com") && url.includes("/upload/")
+          ? url.replace("/upload/", "/upload/w_800,q_auto/")
+          : url;
+
+      const loader = new THREE.TextureLoader();
+      loader.setCrossOrigin("anonymous");
+
+      // Max size of the product image panel
+      const MAX_W = 2.2;
+      const MAX_H = 2.3;
+      const PANEL_BOTTOM = -1.15;
+
       function buildLamp(c: LampConfig, i: number) {
         const g = new THREE.Group();
         const u = g.userData;
-        Object.assign(u, { i, on: true, lit: 1, pull: 0, vel: 0, rot: 0, tx: 0, tz: 0 });
+        Object.assign(u, { i, on: true, lit: 1, rot: 0, tx: 0, tz: 0 });
 
         const metal = new THREE.MeshStandardMaterial({
           color: 0xc9c9cf,
@@ -341,102 +273,69 @@ export function LampCarousel3D() {
           roughness: 0.22,
         });
 
-        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.6, 0.3, 48), [
+        // Pedestal with product name label
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.8, 0.3, 48), [
           new THREE.MeshStandardMaterial({ map: makeLabel(c), metalness: 0.85, roughness: 0.22 }),
           metal,
           metal,
         ]);
         base.position.y = -1.35;
 
-        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.5, 20), metal);
-        stem.position.y = -0.45;
-
-        const sock = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.16, 20), metal);
-        sock.position.y = 0.38;
-
-        u.bulbMat = new THREE.MeshStandardMaterial({
-          color: 0xfff2d6,
-          emissive: 0xffb347,
-          emissiveIntensity: 2,
-          roughness: 0.3,
-        });
-        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.2, 24, 16), u.bulbMat);
-        bulb.position.y = 0.55;
-
-        u.shadeMat = new THREE.MeshStandardMaterial({
-          color: c.color,
-          roughness: 0.55,
-          metalness: 0.1,
-          side: THREE.DoubleSide,
+        // Image panel: dark frame + product photo on both faces
+        const panel = new THREE.Group();
+        const frameMat = new THREE.MeshStandardMaterial({
+          color: 0x1a1a1d,
+          metalness: 0.6,
+          roughness: 0.35,
           emissive: c.color,
-          emissiveIntensity: 0.4,
+          emissiveIntensity: 0.15,
         });
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 0.06), frameMat);
+        u.imgMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        const front = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), u.imgMat);
+        const back = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), u.imgMat);
+        front.position.z = 0.032;
+        back.position.z = -0.032;
+        back.rotation.y = Math.PI;
+        panel.add(frame, front, back);
+        u.frameMat = frameMat;
 
-        let shade: any;
-        let bY = 0;
-        let rb = 0.5;
+        const sizePanel = (aspect: number) => {
+          let w = MAX_W;
+          let h = w / aspect;
+          if (h > MAX_H) {
+            h = MAX_H;
+            w = h * aspect;
+          }
+          front.scale.set(w, h, 1);
+          back.scale.set(w, h, 1);
+          frame.scale.set(w + 0.1, h + 0.1, 1);
+          panel.position.y = PANEL_BOTTOM + h / 2 + 0.05;
+          u.glow.position.y = panel.position.y;
+          u.glow.scale.set(w * 2, h * 2, 1);
+        };
 
-        if (c.dome) {
-          shade = new THREE.Mesh(
-            new THREE.SphereGeometry(0.75, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2),
-            u.shadeMat
+        const imageUrl = c.product.image;
+        if (imageUrl) {
+          loader.load(
+            texUrl(imageUrl),
+            (tex: any) => {
+              if (!isMounted) return;
+              tex.anisotropy = 4;
+              u.imgMat.map = tex;
+              u.imgMat.needsUpdate = true;
+              const img = tex.image;
+              if (img?.width && img?.height) sizePanel(img.width / img.height);
+            },
+            undefined,
+            () => {
+              // keep the plain frame if the image fails
+            }
           );
-          shade.position.y = 0.45;
-          bY = 0.45;
-          rb = 0.75;
-        } else if (c.globe) {
-          u.shadeMat.transparent = true;
-          u.shadeMat.opacity = 0.65;
-          shade = new THREE.Mesh(new THREE.SphereGeometry(0.62, 40, 24), u.shadeMat);
-          shade.position.y = 0.55;
-          bY = -0.07;
-          rb = 0.62;
-        } else {
-          const s = c.shade || [0.4, 0.6, 0.8, 32];
-          shade = new THREE.Mesh(new THREE.CylinderGeometry(s[0], s[1], s[2], s[3], 1, true), u.shadeMat);
-          shade.position.y = c.sy || 0.65;
-          if (c.rot45) shade.rotation.y = Math.PI / 4;
-          bY = (c.sy || 0.65) - s[2] / 2;
-          rb = s[1];
         }
-
-        // Side arm + pull cord
-        const cx = rb + 0.1;
-        const ay = Math.min(bY - 0.05, 0.3);
-        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, cx, 8), metal);
-        arm.rotation.z = Math.PI / 2;
-        arm.position.set(cx / 2, ay, 0);
-
-        const cord = new THREE.Group();
-        cord.position.set(cx, ay, 0);
-        u.cord = cord;
-        u.beads = [];
-
-        const bg = new THREE.SphereGeometry(0.022, 8, 6);
-        for (let k = 0; k < 8; k++) {
-          const b = new THREE.Mesh(bg, metal);
-          u.beads.push(b);
-          cord.add(b);
-        }
-
-        const h = new THREE.Mesh(
-          new THREE.SphereGeometry(0.065, 16, 12),
-          new THREE.MeshStandardMaterial({ color: 0xff6a1a, metalness: 0.4, roughness: 0.3 })
-        );
-        h.scale.y = 1.7;
-        u.handle = h;
-        cord.add(h);
-
-        const hit = new THREE.Mesh(
-          new THREE.SphereGeometry(0.35, 8, 8),
-          new THREE.MeshBasicMaterial({ visible: false })
-        );
-        hit.userData.lamp = g;
-        h.add(hit);
-        u.handleHit = hit;
 
         const prox = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.95, 0.95, 3.1, 8),
+          new THREE.BoxGeometry(MAX_W, 3.1, 0.6),
           new THREE.MeshBasicMaterial({ visible: false })
         );
         prox.userData.lamp = g;
@@ -445,16 +344,18 @@ export function LampCarousel3D() {
         const glow = new THREE.Sprite(
           new THREE.SpriteMaterial({
             map: glowTex,
+            color: c.color,
             blending: THREE.AdditiveBlending,
             depthWrite: false,
             transparent: true,
           })
         );
-        glow.position.set(0, 0.55, 0.2);
-        glow.scale.set(3.2, 3.2, 1);
+        glow.position.set(0, 0, -0.3);
         u.glow = glow;
 
-        g.add(base, stem, sock, bulb, shade, arm, cord, prox, glow);
+        sizePanel(1);
+
+        g.add(glow, base, panel, prox);
         g.position.set(0, -12, -3);
         scene.add(g);
         return g;
@@ -462,7 +363,7 @@ export function LampCarousel3D() {
 
       const lamps = LAMPS_DATA.map(buildLamp);
       const proxies = lamps.map((l) => l.userData.prox);
-      const handles = lamps.map((l) => l.userData.handleHit);
+      const handles = proxies;
 
       // 5. ANIMATION & STATE
       let auto = 0;
@@ -486,7 +387,7 @@ export function LampCarousel3D() {
 
       function carouselPose(i: number, p: number) {
         const mob = isMobile();
-        const a = (i * 2 * Math.PI) / 7 + Math.PI / 2 - p * Math.PI * 1.4 - auto;
+        const a = (i * 2 * Math.PI) / LAMPS_DATA.length + Math.PI / 2 - p * Math.PI * 1.4 - auto;
         const rx = mob ? 2.5 : 5.0;
         const rz = 3.2;
         return {
@@ -511,8 +412,6 @@ export function LampCarousel3D() {
       function toggleLight(index: number) {
         const u = lamps[index].userData;
         u.on = !u.on;
-        u.pull = 0.38;
-        u.vel = 0;
         setActiveLampLightOn(u.on);
         playSound(u.on);
       }
@@ -692,7 +591,7 @@ export function LampCarousel3D() {
             }
           } else {
             tr = Math.sin(t * 0.6 + i) * 0.25;
-            if (i === 4) {
+            if (i === Math.min(4, lamps.length - 1)) {
               tx = mix(tx, mob ? 0 : 2.4, s2);
               ty = mix(ty, mob ? 0.6 : 0, s2);
               tz = mix(tz, 1.5, s2);
@@ -722,28 +621,12 @@ export function LampCarousel3D() {
           u.tz += (tzr - u.tz) * 0.1;
           L.rotation.set(u.tx, u.rot, u.tz);
 
-          // Light state interpolation
+          // Light state interpolation (dims the photo when "off")
           u.lit += ((u.on ? 1 : 0) - u.lit) * 0.1;
-          u.bulbMat.emissiveIntensity = u.lit * 2.2;
-          u.shadeMat.emissiveIntensity = 0.05 + u.lit * 0.45;
-          u.glow.material.opacity = u.lit * 0.6;
-
-          // Pull-cord spring physics + breeze sway
-          u.vel += -u.pull * 0.15;
-          u.vel *= 0.8;
-          u.pull += u.vel;
-
-          const len = 0.7 + u.pull;
-          const sg = len / 8;
-          const sw = Math.sin(t * 1.1 + i) * 0.05 + Math.sin(t * 1.9 + i * 2) * 0.025;
-          u.cord.rotation.z = sw;
-          u.cord.rotation.x = Math.sin(t * 0.7 + i) * 0.04;
-
-          u.beads.forEach((b: any, j: number) => {
-            const f = j / 7;
-            b.position.set(Math.sin(t * 1.3 + i - f * 2.2) * 0.03 * f * f, -j * sg, 0);
-          });
-          u.handle.position.set(Math.sin(t * 1.3 + i - 2.2) * 0.03, -len - 0.08, 0);
+          const b = 0.3 + u.lit * 0.7;
+          u.imgMat.color.setRGB(b, b, b);
+          u.frameMat.emissiveIntensity = 0.05 + u.lit * 0.25;
+          u.glow.material.opacity = u.lit * 0.55;
         });
 
         if (detailIndex !== null) {
@@ -818,9 +701,12 @@ export function LampCarousel3D() {
       isMounted = false;
       cleanupEvents();
     };
-  }, [playSound, isAutoOrbit]);
+  }, [playSound, isAutoOrbit, LAMPS_DATA]);
 
   const activeLamp = activeDetail !== null ? LAMPS_DATA[activeDetail] : null;
+
+  // Hide the section when there are no NEW products
+  if (!isLoading && lampCount === 0) return null;
 
   return (
     <div className="space-y-6">
@@ -832,13 +718,13 @@ export function LampCarousel3D() {
             <span>Curated Atelier Typologies</span>
           </div>
           <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-light text-stone-100 tracking-tight mt-3">
-            Seven Ways{" "}
+            New Ways{" "}
             <span className="italic font-normal bg-gradient-to-r from-orange-400 via-amber-300 to-orange-500 bg-clip-text text-transparent">
               to Glow.
             </span>
           </h2>
           <p className="text-stone-300 text-xs sm:text-sm font-light max-w-2xl mt-2 leading-relaxed">
-            Drag horizontally to spin the 3D carousel. Tap any luminaire to inspect in 360°, tug the pull cord to test its ambient light, and commission directly to your bag.
+            Drag horizontally to spin the 3D carousel. Tap any piece to inspect in 360° and add it directly to your bag.
           </p>
         </div>
 
@@ -863,7 +749,7 @@ export function LampCarousel3D() {
         <canvas
           ref={canvasRef}
           className="absolute inset-0 w-full h-full block touch-none z-10"
-          aria-label="Interactive 3D 7-lamp carousel. Drag to rotate, tap to inspect."
+          aria-label="Interactive 3D lamp carousel. Drag to rotate, tap to inspect."
         />
 
         {/* Loading Spinner */}
@@ -871,7 +757,7 @@ export function LampCarousel3D() {
           <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#0B0B0D]/95 space-y-3 pointer-events-none">
             <div className="w-10 h-10 rounded-full border-2 border-orange-500/30 border-t-orange-500 animate-spin" />
             <span className="text-xs text-orange-400 font-mono tracking-wider">
-              Sculpting 7-Lamp Atelier Carousel...
+              Sculpting Atelier Carousel...
             </span>
           </div>
         )}
@@ -929,9 +815,11 @@ export function LampCarousel3D() {
                   <span className="font-serif text-2xl font-semibold text-amber-300">
                     {formatPrice(activeLamp.price)}
                   </span>
-                  <span className="text-xs text-stone-500 line-through">
-                    {formatPrice(activeLamp.originalPrice)}
-                  </span>
+                  {activeLamp.originalPrice ? (
+                    <span className="text-xs text-stone-500 line-through">
+                      {formatPrice(activeLamp.originalPrice)}
+                    </span>
+                  ) : null}
                   <span
                     className={`ml-auto text-[10px] uppercase font-bold tracking-widest px-2.5 py-0.5 rounded-full ${
                       activeLampLightOn
@@ -948,13 +836,21 @@ export function LampCarousel3D() {
                 {activeLamp.blurb}
               </p>
 
+              <Link
+                href={`/products/${activeLamp.id}`}
+                className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-widest text-orange-400 hover:text-orange-300"
+              >
+                <span>View Details</span>
+                <ArrowRightIcon className="w-3.5 h-3.5" />
+              </Link>
+
               {/* Interaction Guide */}
               <div className="bg-stone-950/60 p-3 rounded-2xl border border-orange-500/20 text-[11px] text-stone-400 space-y-1.5">
                 <div className="flex items-center gap-2 text-orange-300 font-medium">
                   <span>💡 Interactive 360° Inspection</span>
                 </div>
                 <p className="text-[10px] leading-relaxed text-stone-400">
-                  Drag the lamp left or right to spin. Click the pull-cord or tap the lamp to toggle the warm amber light.
+                  Drag left or right to spin. Tap the piece to toggle the warm amber light.
                 </p>
               </div>
 
@@ -965,7 +861,6 @@ export function LampCarousel3D() {
                 className="w-full py-2.5 px-4 rounded-xl bg-stone-900/90 hover:bg-stone-850 text-stone-200 border border-orange-500/30 text-xs font-medium transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>{activeLampLightOn ? "Turn Light Off" : "Turn Light On"}</span>
-                <span className="text-[10px] text-orange-400">(Tug Cord)</span>
               </button>
             </div>
 
@@ -998,7 +893,7 @@ export function LampCarousel3D() {
                 onClick={() => threeRef.current?.closeDetail()}
                 className="w-full py-2 text-center text-xs text-stone-400 hover:text-stone-200 transition-colors cursor-pointer"
               >
-                ‹ Return to 7-Lamp Lineup
+                ‹ Return to Lineup
               </button>
             </div>
           </div>
