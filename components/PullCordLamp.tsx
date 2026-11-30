@@ -236,7 +236,7 @@ export function PullCordLamp({ onLightChange, className = "" }: PullCordLampProp
         swayVel += 0.035;
       }
 
-      function pointerOnHandle(e: PointerEvent) {
+      function pointerOnHandle(e: { clientX: number; clientY: number }) {
         const r = canvas.getBoundingClientRect();
         pointer.set(
           ((e.clientX - r.left) / r.width) * 2 - 1,
@@ -325,6 +325,21 @@ export function PullCordLamp({ onLightChange, className = "" }: PullCordLampProp
         dragging = false;
       };
 
+      // Page scroll took over the touch: reset without toggling the light
+      const onPointerCancel = () => {
+        isInteracting = false;
+        dragging = false;
+        toggledThisDrag = false;
+        wasDraggedFar = true;
+      };
+
+      // Allow vertical page scroll over the canvas (touch-pan-y), but block it
+      // when the touch starts on the pull-cord handle so the cord can be dragged.
+      const onTouchStart = (e: TouchEvent) => {
+        const t = e.touches[0];
+        if (t && pointerOnHandle(t)) e.preventDefault();
+      };
+
       const onClick = () => {
         if (didToggleOnPointerUp || wasDraggedFar) {
           didToggleOnPointerUp = false;
@@ -339,7 +354,8 @@ export function PullCordLamp({ onLightChange, className = "" }: PullCordLampProp
       canvas.addEventListener("pointerleave", onPointerLeave);
       canvas.addEventListener("pointerdown", onPointerDown);
       canvas.addEventListener("pointerup", onPointerUp);
-      canvas.addEventListener("pointercancel", onPointerUp);
+      canvas.addEventListener("pointercancel", onPointerCancel);
+      canvas.addEventListener("touchstart", onTouchStart, { passive: false });
       canvas.addEventListener("click", onClick);
 
       /* 5. RENDER LOOP WITH BREEZE & CURSOR ATTRACTION */
@@ -441,7 +457,8 @@ export function PullCordLamp({ onLightChange, className = "" }: PullCordLampProp
         canvas.removeEventListener("pointerleave", onPointerLeave);
         canvas.removeEventListener("pointerdown", onPointerDown);
         canvas.removeEventListener("pointerup", onPointerUp);
-        canvas.removeEventListener("pointercancel", onPointerUp);
+        canvas.removeEventListener("pointercancel", onPointerCancel);
+        canvas.removeEventListener("touchstart", onTouchStart);
         canvas.removeEventListener("click", onClick);
         renderer.dispose();
       };
@@ -481,7 +498,7 @@ export function PullCordLamp({ onLightChange, className = "" }: PullCordLampProp
       {/* 3D WebGL Canvas */}
       <canvas
         ref={canvasRef}
-        className="absolute inset-0 w-full h-full block touch-none z-10 cursor-pointer"
+        className="absolute inset-0 w-full h-full block touch-pan-y z-10 cursor-pointer"
         aria-label="Interactive 3D lamp. Click anywhere to toggle light on or off."
       />
 

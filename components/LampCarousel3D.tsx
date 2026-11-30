@@ -533,6 +533,12 @@ export function LampCarousel3D() {
       canvas.addEventListener("pointerdown", onPointerDown);
       canvas.addEventListener("pointermove", onPointerMove);
       canvas.addEventListener("pointerup", onPointerUp);
+      // Fired when the browser takes over the touch for vertical page scroll
+      const onPointerCancel = () => {
+        dragging = false;
+        downHandle = false;
+      };
+      canvas.addEventListener("pointercancel", onPointerCancel);
 
       // Scroll listener for subtle parallax advance
       const onScroll = () => {
@@ -673,6 +679,7 @@ export function LampCarousel3D() {
         canvas.removeEventListener("pointerdown", onPointerDown);
         canvas.removeEventListener("pointermove", onPointerMove);
         canvas.removeEventListener("pointerup", onPointerUp);
+        canvas.removeEventListener("pointercancel", onPointerCancel);
         renderer.dispose();
       };
     }
@@ -748,7 +755,7 @@ export function LampCarousel3D() {
         {/* 3D WebGL Canvas */}
         <canvas
           ref={canvasRef}
-          className="absolute inset-0 w-full h-full block touch-none z-10"
+          className="absolute inset-0 w-full h-full block touch-pan-y z-10"
           aria-label="Interactive 3D lamp carousel. Drag to rotate, tap to inspect."
         />
 

@@ -11,7 +11,7 @@ import { CheckoutModal } from "@/components/CheckoutModal";
 import { Toast } from "@/components/Toast";
 
 export const metadata: Metadata = {
-  title: "VYQEN LUMINAIRE | Architectural Designer Lamps & Lighting Atelier",
+  title: "VYQEN",
   description:
     "Your space, your story. Discover bespoke mouth-blown amber glass lamps, brushed brass chandeliers, and terracotta luminaires in our warm orange studio.",
   keywords: ["lamps", "designer lighting", "pendant light", "table lamp", "architectural lights", "vyqen atelier"],
