@@ -367,6 +367,7 @@ export function LampCarousel3D() {
 
       // 5. ANIMATION & STATE
       let auto = 0;
+      let pendingRot = 0;
       let lastT = 0;
       let targetP = 0;
       let pC = 0;
@@ -437,7 +438,7 @@ export function LampCarousel3D() {
         closeDetail: () => closeDetailView(),
         toggleLampLight: (index: number) => toggleLight(index),
         rotateCarousel: (delta: number) => {
-          auto += delta;
+          pendingRot += delta;
         },
       };
 
@@ -561,6 +562,15 @@ export function LampCarousel3D() {
         // Auto orbit when in carousel mode
         if (detailIndex === null && isAutoOrbit) {
           auto += dt * 0.14;
+        }
+
+        // Smoothly apply arrow-button rotation
+        if (Math.abs(pendingRot) > 0.0005) {
+          const step = pendingRot * Math.min(1, dt * 6);
+          auto += step;
+          pendingRot -= step;
+        } else {
+          pendingRot = 0;
         }
 
         pC += (targetP - pC) * 0.08;
@@ -909,40 +919,23 @@ export function LampCarousel3D() {
         {/* BOTTOM HUD CAROUSEL SELECTOR (Visible when no detail is open) */}
         {activeDetail === null && (
           <div className="absolute bottom-4 inset-x-4 z-20 flex flex-col items-center gap-3 pointer-events-none">
-            {/* Quick Lamp Selector Pills */}
-            <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 max-w-2xl px-3 py-2 rounded-2xl bg-stone-950/85 backdrop-blur-md border border-orange-500/30 shadow-2xl pointer-events-auto">
+            {/* Carousel Arrows */}
+            <div className="flex items-center gap-3 pointer-events-auto">
               <button
                 type="button"
-                onClick={() => threeRef.current?.rotateCarousel(-0.35)}
-                className="p-1.5 rounded-lg hover:bg-stone-800 text-orange-400 hover:text-orange-300 transition-colors cursor-pointer"
+                onClick={() => threeRef.current?.rotateCarousel(-(2 * Math.PI) / lampCount)}
+                className="w-11 h-11 flex items-center justify-center rounded-full bg-stone-950/85 backdrop-blur-md border border-orange-500/30 hover:bg-stone-800 text-orange-400 hover:text-orange-300 transition-colors cursor-pointer shadow-2xl"
                 title="Rotate Left"
+                aria-label="Rotate Left"
               >
                 ◀
               </button>
-
-              {LAMPS_DATA.map((lamp, i) => (
-                <button
-                  key={lamp.id}
-                  type="button"
-                  onClick={() => threeRef.current?.openDetail(i)}
-                  className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-stone-900/90 hover:bg-orange-950/70 border border-stone-800 hover:border-orange-500/50 text-xs text-stone-200 transition-all cursor-pointer flex items-center gap-1.5 shadow-sm"
-                >
-                  <span
-                    className="w-2.5 h-2.5 rounded-full shrink-0 shadow-sm"
-                    style={{ backgroundColor: lamp.color }}
-                  />
-                  <span className="font-medium text-[11px]">{lamp.name}</span>
-                  <span className="text-[10px] text-amber-300/80 font-mono hidden sm:inline">
-                    {formatPrice(lamp.price)}
-                  </span>
-                </button>
-              ))}
-
               <button
                 type="button"
-                onClick={() => threeRef.current?.rotateCarousel(0.35)}
-                className="p-1.5 rounded-lg hover:bg-stone-800 text-orange-400 hover:text-orange-300 transition-colors cursor-pointer"
+                onClick={() => threeRef.current?.rotateCarousel((2 * Math.PI) / lampCount)}
+                className="w-11 h-11 flex items-center justify-center rounded-full bg-stone-950/85 backdrop-blur-md border border-orange-500/30 hover:bg-stone-800 text-orange-400 hover:text-orange-300 transition-colors cursor-pointer shadow-2xl"
                 title="Rotate Right"
+                aria-label="Rotate Right"
               >
                 ▶
               </button>

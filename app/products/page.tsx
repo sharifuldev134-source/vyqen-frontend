@@ -434,6 +434,8 @@ function ProductsContent() {
           </div>
 
           {/* SECTION 2: 3D PRINTED CONSOLE & CONTROLLER STANDS (SEPARATE DEDICATED SHOWCASE) */}
+          {/* Hidden entirely when no gaming products come from the database */}
+          {allStandProducts.length > 0 && (
           <div className="relative rounded-3xl bg-gradient-to-b from-stone-900/90 via-stone-950 to-stone-950 border border-orange-500/30 p-6 sm:p-10 shadow-2xl space-y-8 overflow-hidden">
             {/* Background Ambient Glow */}
             <div className="absolute top-0 right-0 w-96 h-96 bg-orange-600/10 blur-3xl rounded-full pointer-events-none" />
@@ -463,7 +465,6 @@ function ProductsContent() {
             </div>
 
             {/* 3D Stands Dedicated Grid with Custom Finish Indicators */}
-            {isLoading && <Spinner />}
             <div className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {filteredStands.map((stand) => {
                 const isJustAdded = addedId === stand.id;
@@ -595,6 +596,7 @@ function ProductsContent() {
               </Link>
             </div>
           </div>
+          )}
         </div>
       )}
 

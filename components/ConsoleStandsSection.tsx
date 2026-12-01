@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { Product } from "@/data/products";
 import { useGetAllProductsQuery } from "@/redux/api/productApi";
-import { Spinner } from "./Spinner";
 import {
   GamepadIcon,
   ShoppingBagIcon,
@@ -21,7 +20,7 @@ export function ConsoleStandsSection() {
   const [addedId, setAddedId] = useState<string | null>(null);
 
   // Gaming products from the API (category type "gaming")
-  const { data: apiProducts, isLoading } = useGetAllProductsQuery();
+  const { data: apiProducts } = useGetAllProductsQuery();
   const stands = (apiProducts ?? []).filter((p) => p.isGaming);
 
   const handleAddToCart = (product: Product) => {
@@ -33,50 +32,54 @@ export function ConsoleStandsSection() {
     }, 1500);
   };
 
-  if (!isLoading && stands.length === 0) return null;
+  // Hide the whole section while loading, on error, or when there are no gaming products
+  if (stands.length === 0) return null;
 
   return (
-    <section className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <section className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
       {/* Background Ambient Glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3/4 h-3/4 bg-gradient-to-tr from-orange-600/10 via-amber-600/5 to-purple-600/10 blur-3xl pointer-events-none rounded-full" />
 
       {/* Section Header */}
-      <div className="relative flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+      <div className="relative flex flex-col md:flex-row md:items-end justify-between mb-6 sm:mb-10 lg:mb-12 gap-4 sm:gap-6">
         <div className="max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-600/15 border border-orange-500/30 text-orange-400 text-[11px] font-semibold uppercase tracking-[0.2em] mb-3">
-            <GamepadIcon className="w-4 h-4 text-orange-400" />
-            <span>Atelier 3D Print Lab • Battlestation Series</span>
+          <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-orange-600/15 border border-orange-500/30 text-orange-400 text-[9px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] sm:tracking-[0.2em] mb-3">
+            <GamepadIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-orange-400 shrink-0" />
+            <span>
+              Atelier 3D Print Lab<span className="hidden sm:inline"> • Battlestation Series</span>
+            </span>
           </div>
-          <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-light text-stone-100 leading-tight">
+          <h2 className="font-serif text-[28px] sm:text-4xl lg:text-5xl font-light text-stone-100 leading-[1.15] sm:leading-tight">
             Precision 3D Printed <br />
             <span className="italic font-normal bg-gradient-to-r from-orange-400 via-amber-300 to-orange-500 bg-clip-text text-transparent">
               Console & Controller Docks
             </span>
           </h2>
-          <p className="text-sm text-stone-300 mt-3 font-light leading-relaxed">
+          <p className="text-[13px] sm:text-sm text-stone-300 mt-2.5 sm:mt-3 font-light leading-relaxed line-clamp-3 sm:line-clamp-none">
             Elevate your console setup into a piece of sculpted desk architecture. Each stand is 3D printed with ultra-fine 0.16mm layers, weighted anti-slip bases, and tailored cradles protecting analog sticks and headphone pads.
           </p>
         </div>
 
         <Link
           href="/products?category=Console+Stand"
-          className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-orange-400 hover:text-orange-300 font-medium px-5 py-2.5 rounded-full bg-stone-900/80 border border-stone-800 hover:border-orange-500/50 transition-all shrink-0"
+          className="self-start md:self-auto inline-flex items-center gap-2 text-[11px] sm:text-xs uppercase tracking-widest text-orange-400 hover:text-orange-300 font-medium px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-stone-900/80 border border-stone-800 hover:border-orange-500/50 transition-all shrink-0"
         >
           <span>View All 3D Stands</span>
           <ArrowRightIcon className="w-4 h-4" />
         </Link>
       </div>
 
-      {/* Main Showcase Grid */}
-      {isLoading && <Spinner />}
-      <div className="relative grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      {/* Main Showcase: swipeable row on mobile, grid from sm up */}
+      <div className="relative -mx-4 px-4 flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-4 scrollbar-none pb-2 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-6 sm:overflow-visible">
         {stands.map((stand) => {
           const isJustAdded = addedId === stand.id;
 
           return (
             <div
               key={stand.id}
-              className="group relative flex flex-col bg-stone-900/90 rounded-3xl border border-orange-500/20 overflow-hidden shadow-xl shadow-stone-950/60 hover:border-orange-500/60 hover:shadow-2xl hover:shadow-orange-950/40 transition-all duration-500"
+              className={`group relative flex flex-col shrink-0 snap-start bg-stone-900/90 rounded-3xl border border-orange-500/20 overflow-hidden shadow-xl shadow-stone-950/60 hover:border-orange-500/60 hover:shadow-2xl hover:shadow-orange-950/40 transition-all duration-500 sm:w-auto ${
+                stands.length === 1 ? "w-full" : "w-[80%]"
+              }`}
             >
               {/* Product Visual Container */}
               <div className="relative aspect-[4/5] w-full overflow-hidden bg-stone-950">
@@ -103,8 +106,17 @@ export function ConsoleStandsSection() {
                   </span>
                 </div>
 
-                {/* Quick View Hover Pill */}
-                <div className="absolute bottom-3 inset-x-3 z-10 flex gap-2 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300">
+                {/* Mobile Quick View Button (always visible) */}
+                <button
+                  onClick={() => setQuickViewProduct(stand)}
+                  className="sm:hidden absolute top-3 right-3 z-10 p-2.5 rounded-full bg-stone-950/70 backdrop-blur-md text-stone-200 border border-stone-700/60 active:scale-95 transition-transform"
+                  aria-label="Quick view"
+                >
+                  <EyeIcon className="w-4 h-4 text-orange-400" />
+                </button>
+
+                {/* Quick View Hover Pill (desktop) */}
+                <div className="hidden sm:flex absolute bottom-3 inset-x-3 z-10 gap-2 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300">
                   <button
                     onClick={() => setQuickViewProduct(stand)}
                     className="flex-1 py-2.5 px-3 rounded-2xl bg-stone-950/85 backdrop-blur-md hover:bg-stone-900 text-stone-200 border border-stone-700/80 text-xs font-medium tracking-wide flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
@@ -131,15 +143,15 @@ export function ConsoleStandsSection() {
               </div>
 
               {/* Product Info & Specifications */}
-              <div className="p-5 flex-1 flex flex-col justify-between space-y-3.5 bg-gradient-to-b from-stone-900/95 to-stone-950">
+              <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3 sm:space-y-3.5 bg-gradient-to-b from-stone-900/95 to-stone-950">
                 <div>
-                  <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-orange-400 font-medium">
-                    <span>{stand.designer || stand.category}</span>
-                    <span className="text-stone-400">{stand.dimensions}</span>
+                  <div className="flex items-center justify-between gap-2 text-[10px] sm:text-[11px] uppercase tracking-wider text-orange-400 font-medium">
+                    <span className="truncate">{stand.designer || stand.category}</span>
+                    <span className="text-stone-400 shrink-0">{stand.dimensions}</span>
                   </div>
 
                   <Link href={`/products/${stand.id}`} className="block group/link mt-1.5">
-                    <h3 className="font-serif text-lg font-normal text-stone-100 group-hover/link:text-orange-300 transition-colors line-clamp-1">
+                    <h3 className="font-serif text-base sm:text-lg font-normal text-stone-100 group-hover/link:text-orange-300 transition-colors line-clamp-1">
                       {stand.name}
                     </h3>
                   </Link>
@@ -150,7 +162,7 @@ export function ConsoleStandsSection() {
                 </div>
 
                 {/* Price & Add to Cart Action */}
-                <div className="pt-3 border-t border-stone-800/80 flex items-center justify-between">
+                <div className="pt-3 border-t border-stone-800/80 flex items-center justify-between gap-3">
                   <div>
                     <div className="flex items-baseline gap-2">
                       <span className="font-serif text-lg font-semibold text-amber-200">
@@ -173,7 +185,7 @@ export function ConsoleStandsSection() {
 
                   <button
                     onClick={() => handleAddToCart(stand)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-orange-600/20 hover:bg-orange-600 text-orange-300 hover:text-white border border-orange-500/40 hover:border-orange-500 text-xs font-medium tracking-wide transition-all cursor-pointer"
+                    className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 sm:px-3.5 sm:py-2 rounded-xl bg-orange-600/20 hover:bg-orange-600 text-orange-300 hover:text-white border border-orange-500/40 hover:border-orange-500 text-xs font-medium tracking-wide transition-all cursor-pointer"
                   >
                     <ShoppingBagIcon className="w-3.5 h-3.5" />
                     <span>{isJustAdded ? "Added ✓" : "Order"}</span>

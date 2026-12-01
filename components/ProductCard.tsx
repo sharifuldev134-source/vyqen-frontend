@@ -15,6 +15,7 @@ export function ProductCard({ product }: ProductCardProps) {
   const { addToCart, toggleWishlist, isInWishlist, setQuickViewProduct, formatPrice } = useCart();
   const [isHovered, setIsHovered] = useState(false);
   const isWish = isInWishlist(product.id);
+  const isOutOfStock = product.inStock === false;
 
   return (
     <div
@@ -28,12 +29,23 @@ export function ProductCard({ product }: ProductCardProps) {
           src={isHovered && product.secondaryImage ? product.secondaryImage : product.image}
           alt={product.name}
           fill
-          className="object-cover transition-all duration-700 ease-out group-hover:scale-105"
+          className={`object-cover transition-all duration-700 ease-out group-hover:scale-105 ${
+            isOutOfStock ? "grayscale opacity-60" : ""
+          }`}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
         />
 
         {/* Ambient warm light glow effect behind the lamp */}
         <div className="absolute inset-0 bg-radial from-orange-500/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
+
+        {/* Out of Stock Overlay */}
+        {isOutOfStock && (
+          <div className="absolute inset-0 z-[5] flex items-center justify-center bg-stone-950/40 pointer-events-none">
+            <span className="px-4 py-1.5 rounded-full bg-red-600/90 text-white text-[11px] uppercase font-semibold tracking-widest shadow-lg shadow-red-950/50">
+              Out of Stock
+            </span>
+          </div>
+        )}
 
         {/* Badge */}
         {product.badge && (
@@ -69,13 +81,15 @@ export function ProductCard({ product }: ProductCardProps) {
             <EyeIcon className="w-4 h-4 text-orange-400" />
             <span>Quick View</span>
           </button>
-          <button
-            onClick={() => addToCart(product)}
-            className="py-2.5 px-4 rounded-2xl bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white shadow-lg shadow-orange-600/40 text-xs font-medium flex items-center justify-center transition-all cursor-pointer"
-            aria-label="Add to bag"
-          >
-            <ShoppingBagIcon className="w-4 h-4" />
-          </button>
+          {!isOutOfStock && (
+            <button
+              onClick={() => addToCart(product)}
+              className="py-2.5 px-4 rounded-2xl bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white shadow-lg shadow-orange-600/40 text-xs font-medium flex items-center justify-center transition-all cursor-pointer"
+              aria-label="Add to bag"
+            >
+              <ShoppingBagIcon className="w-4 h-4" />
+            </button>
+          )}
         </div>
       </div>
 
@@ -105,6 +119,11 @@ export function ProductCard({ product }: ProductCardProps) {
               <span className="font-serif text-lg font-semibold text-amber-200">
                 {formatPrice(product.price)}
               </span>
+              {isOutOfStock && (
+                <span className="text-[10px] uppercase tracking-wider font-medium text-red-400">
+                  Out of Stock
+                </span>
+              )}
               {product.originalPrice && (
                 <span className="text-xs text-stone-500 line-through">
                   {formatPrice(product.originalPrice)}
