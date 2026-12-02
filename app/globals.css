@@ -179,6 +179,31 @@ html.theme-dark .stage-panel { background: linear-gradient(to right, rgba(11, 11
   animation: pulseWarmth 6s ease-in-out infinite;
 }
 
+/* Hero lamp: slow float with a slight sway; its ground shadow breathes in sync */
+@keyframes heroFloat {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-14px) rotate(1deg); }
+}
+@keyframes heroShadow {
+  0%, 100% { transform: scaleX(1); opacity: 0.55; }
+  50% { transform: scaleX(0.82); opacity: 0.35; }
+}
+.animate-hero-float {
+  animation: heroFloat 6s ease-in-out infinite;
+  transform-origin: 50% 90%;
+  will-change: transform;
+}
+.animate-hero-shadow {
+  animation: heroShadow 6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-hero-float,
+  .animate-hero-shadow,
+  .animate-pulse-warmth {
+    animation: none;
+  }
+}
+
 /* Hide scrollbar while keeping scroll behavior */
 .scrollbar-none {
   -ms-overflow-style: none;

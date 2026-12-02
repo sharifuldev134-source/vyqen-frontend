@@ -7,7 +7,6 @@ import { useGetAllProductsQuery } from "@/redux/api/productApi";
 import { useGetAllCategoriesQuery } from "@/redux/api/categoryApi";
 import { Spinner } from "@/components/Spinner";
 import { ProductCard } from "@/components/ProductCard";
-import { PullCordLamp } from "@/components/PullCordLamp";
 import { LampCarousel3D } from "@/components/LampCarousel3D";
 import { ConsoleStandsSection } from "@/components/ConsoleStandsSection";
 import {
@@ -18,7 +17,7 @@ import {
 } from "@/components/Icons";
 
 export default function HomePage() {
-  // Interactive 3D Pull-Cord Lamp Light State
+  // Hero lamp: click to switch its backlight on / off
   const [isHeroLightOn, setIsHeroLightOn] = useState(true);
 
   // Filter tabs for Featured section
@@ -45,26 +44,17 @@ export default function HomePage() {
 
   return (
     <div className="space-y-28 pb-24">
-      {/* 1. HERO SECTION WITH 3D PULL-CORD LAMP */}
+      {/* 1. HERO SECTION WITH FEATURED LAMP */}
       <section className="relative min-h-[92vh] flex items-center justify-center overflow-hidden pt-8 pb-16 px-4 sm:px-6 lg:px-8 border-b border-orange-500/20">
-        {/* Dynamic ambient halo reacting to 3D lamp */}
+        {/* Warm ambient halo behind the featured lamp */}
         <div
           className="absolute inset-0 pointer-events-none transition-all duration-700"
-          style={{
-            background: isHeroLightOn
-              ? "var(--hero-halo-on)"
-              : "var(--hero-halo-off)",
-          }}
+          style={{ background: isHeroLightOn ? "var(--hero-halo-on)" : "var(--hero-halo-off)" }}
         />
 
         <div className="relative max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
           {/* Hero Left Content */}
           <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-950/60 border border-orange-500/40 text-orange-300 text-xs uppercase tracking-[0.25em] font-medium shadow-lg shadow-orange-950/50">
-              <SparklesIcon className="w-3.5 h-3.5 text-amber-400" />
-              <span>2026 Atelier Collection</span>
-            </div>
-
             <h1 className="font-serif text-4xl sm:text-6xl lg:text-7xl font-light text-stone-100 tracking-tight leading-[1.08]">
               Sculpting Light, <br />
               <span className="italic font-normal bg-gradient-to-r from-orange-400 via-amber-300 to-orange-500 bg-clip-text text-transparent">
@@ -94,9 +84,52 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Hero Right: Interactive 3D Luminaire */}
+          {/* Hero Right: Featured lamp */}
           <div className="lg:col-span-5 flex flex-col items-center">
-            <PullCordLamp onLightChange={(isOn) => setIsHeroLightOn(isOn)} />
+            <div className="relative w-full max-w-md mx-auto">
+              {/* soft glow from the lit panel */}
+              <div
+                className={`absolute inset-[12%] rounded-full bg-amber-400/40 blur-3xl animate-pulse-warmth pointer-events-none transition-opacity duration-700 ${
+                  isHeroLightOn ? "opacity-100" : "!opacity-0"
+                }`}
+              />
+              {/* ground shadow, shrinks as the lamp rises */}
+              <div className="absolute left-[18%] right-[18%] -bottom-6 h-6 rounded-[50%] animate-hero-shadow pointer-events-none [background:radial-gradient(ellipse_at_center,rgba(60,30,10,0.45),transparent_70%)]" />
+              <button
+                type="button"
+                onClick={() => setIsHeroLightOn((on) => !on)}
+                aria-pressed={isHeroLightOn}
+                aria-label={isHeroLightOn ? "Turn the lamp off" : "Turn the lamp on"}
+                title={isHeroLightOn ? "Turn the lamp off" : "Turn the lamp on"}
+                className="relative block w-full animate-hero-float cursor-pointer rounded-[40%] focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/60"
+              >
+                {/* unlit lamp underneath, lit lamp fades over it */}
+                <Image
+                  src="/images/hero-deer-lamp-off.png"
+                  alt=""
+                  aria-hidden
+                  width={936}
+                  height={1000}
+                  priority
+                  className="w-full h-auto drop-shadow-[0_24px_30px_rgba(60,30,10,0.3)] select-none"
+                  draggable={false}
+                />
+                <Image
+                  src="/images/hero-deer-lamp.png"
+                  alt="Backlit deer and mountain silhouette lamp"
+                  width={936}
+                  height={1000}
+                  priority
+                  className={`absolute inset-0 w-full h-auto select-none transition-opacity duration-700 ease-out ${
+                    isHeroLightOn ? "opacity-100" : "opacity-0"
+                  }`}
+                  draggable={false}
+                />
+              </button>
+            </div>
+            <p className="relative mt-10 text-center text-[10px] uppercase tracking-[0.3em] text-stone-500">
+              Tap the lamp to switch it {isHeroLightOn ? "off" : "on"}
+            </p>
           </div>
         </div>
       </section>

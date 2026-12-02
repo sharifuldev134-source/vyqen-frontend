@@ -7,7 +7,6 @@ import { useCart } from "@/context/CartContext";
 import { Product } from "@/data/products";
 import { useGetAllProductsQuery } from "@/redux/api/productApi";
 import {
-  SparklesIcon,
   ShoppingBagIcon,
   XIcon,
   CheckIcon,
@@ -738,11 +737,7 @@ export function LampCarousel3D() {
       {/* 1. Header with Luxury Serif Typography */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-orange-950/60 border border-orange-500/40 text-orange-300 text-xs uppercase tracking-[0.25em] font-medium shadow-md">
-            <SparklesIcon className="w-3.5 h-3.5 text-amber-400" />
-            <span>Curated Atelier Typologies</span>
-          </div>
-          <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-light text-stone-100 tracking-tight mt-3">
+          <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-light text-stone-100 tracking-tight">
             New Ways{" "}
             <span className="italic font-normal bg-gradient-to-r from-orange-400 via-amber-300 to-orange-500 bg-clip-text text-transparent">
               to Glow.
