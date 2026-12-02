@@ -42,6 +42,15 @@ export function PullCordLamp({ onLightChange, className = "" }: PullCordLampProp
       const scene = new THREE.Scene();
       const OFF_BG = new THREE.Color("#0B0B0D");
       const ON_BG = new THREE.Color("#1A120C");
+      // Light-theme stage colours (off-white room, warmer when the lamp is on)
+      const OFF_BG_L = new THREE.Color("#e9e2d7");
+      const ON_BG_L = new THREE.Color("#f8eddf");
+      const FLOOR_D = new THREE.Color(0x0b0b0d);
+      const FLOOR_L = new THREE.Color("#c4b5a0");
+      const _bgDark = new THREE.Color();
+      const _bgLight = new THREE.Color();
+      const isLightTheme = () => !document.documentElement.classList.contains("theme-dark");
+      let themeMix = isLightTheme() ? 1 : 0;
       scene.background = ON_BG.clone();
 
       const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
@@ -100,14 +109,12 @@ export function PullCordLamp({ onLightChange, className = "" }: PullCordLampProp
       lamp.add(base, stem, socket, bulb, shade);
       scene.add(lamp);
 
-      const floor = new THREE.Mesh(
-        new THREE.PlaneGeometry(30, 30),
-        new THREE.MeshStandardMaterial({
-          color: 0x0b0b0d,
-          metalness: 0.5,
-          roughness: 0.5,
-        })
-      );
+      const floorMat = new THREE.MeshStandardMaterial({
+        color: 0x0b0b0d,
+        metalness: 0.5,
+        roughness: 0.5,
+      });
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), floorMat);
       floor.rotation.x = -Math.PI / 2;
       scene.add(floor);
 
@@ -411,13 +418,26 @@ export function PullCordLamp({ onLightChange, className = "" }: PullCordLampProp
         handle.position.set(curveX(1), -len - 0.1, curveZ(1));
 
         lightLevel += ((isOn ? 1 : 0) - lightLevel) * 0.09;
+        // Follow the site theme (smoothly blends when the navbar toggle is used)
+        themeMix += ((isLightTheme() ? 1 : 0) - themeMix) * 0.12;
         const flicker = isOn ? 1 + Math.sin(t * 40) * 0.01 : 1;
-        bulbLight.intensity = lightLevel * 2.6 * flicker;
+        bulbLight.intensity = lightLevel * 2.6 * flicker * (1 - themeMix * 0.6);
         bulbMat.emissiveIntensity = lightLevel * 2.2;
         shadeMat.emissiveIntensity = lightLevel * 0.45;
-        glow.material.opacity = lightLevel * 0.85;
+        ambient.intensity = 0.12 + themeMix * 0.6;
+        floorMat.color.copy(FLOOR_D).lerp(FLOOR_L, themeMix);
+        floorMat.metalness = 0.5 - themeMix * 0.4;
+        floorMat.roughness = 0.5 + themeMix * 0.35;
+        const glowBlend = themeMix > 0.5 ? THREE.NormalBlending : THREE.AdditiveBlending;
+        if (glow.material.blending !== glowBlend) {
+          glow.material.blending = glowBlend;
+          glow.material.needsUpdate = true;
+        }
+        glow.material.opacity = lightLevel * (0.85 - themeMix * 0.4);
 
-        scene.background.copy(OFF_BG).lerp(ON_BG, lightLevel);
+        _bgDark.copy(OFF_BG).lerp(ON_BG, lightLevel);
+        _bgLight.copy(OFF_BG_L).lerp(ON_BG_L, lightLevel);
+        scene.background.copy(_bgDark).lerp(_bgLight, themeMix);
         renderer.render(scene, camera);
       }
 
@@ -493,7 +513,7 @@ export function PullCordLamp({ onLightChange, className = "" }: PullCordLampProp
   return (
     <div
       ref={containerRef}
-      className={`relative w-full aspect-[4/5] sm:aspect-square md:aspect-[4/5] max-w-md mx-auto rounded-3xl overflow-hidden bg-[#0B0B0D] border border-orange-500/30 shadow-2xl select-none cursor-pointer ${className}`}
+      className={`stage-pullcord relative w-full aspect-[4/5] sm:aspect-square md:aspect-[4/5] max-w-md mx-auto rounded-3xl overflow-hidden border border-orange-500/30 shadow-2xl select-none cursor-pointer ${className}`}
     >
       {/* 3D WebGL Canvas */}
       <canvas
@@ -504,7 +524,7 @@ export function PullCordLamp({ onLightChange, className = "" }: PullCordLampProp
 
       {/* Loading Skeleton */}
       {!isLoaded && (
-        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#0B0B0D]/90 space-y-3 pointer-events-none">
+        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center stage-loading space-y-3 pointer-events-none">
           <div className="w-10 h-10 rounded-full border-2 border-orange-500/30 border-t-orange-500 animate-spin" />
           <span className="text-xs text-orange-400 font-mono tracking-wider">
             Sculpting 3D Luminaire...

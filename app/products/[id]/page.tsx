@@ -104,7 +104,7 @@ export default function ProductDetailPage() {
               className={`absolute top-5 right-5 p-3 rounded-full backdrop-blur-md transition-all ${
                 isWish
                   ? "bg-orange-600 text-white shadow-lg shadow-orange-600/40"
-                  : "bg-stone-950/60 hover:bg-stone-900 text-stone-300 hover:text-white border border-stone-700/60"
+                  : "bg-stone-950/60 hover:bg-stone-900 text-stone-300 hover:text-stone-100 border border-stone-700/60"
               }`}
             >
               <HeartIcon className="w-5 h-5 fill-current" />

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { MailIcon, PhoneIcon } from "./Icons";
 
 export interface PolicySection {
+  /** Stable React key; falls back to the title */
+  key?: string;
   title: string;
   body: React.ReactNode;
 }
@@ -11,8 +13,10 @@ interface PolicyPageProps {
   eyebrow: string;
   title: string;
   intro: string;
-  updated: string;
+  updated?: string;
   sections: PolicySection[];
+  /** Shown in place of the sections (loading / error / empty state) */
+  status?: React.ReactNode;
 }
 
 const POLICY_LINKS = [
@@ -21,7 +25,7 @@ const POLICY_LINKS = [
   { label: "Terms & Conditions", href: "/terms" },
 ];
 
-export function PolicyPage({ eyebrow, title, intro, updated, sections }: PolicyPageProps) {
+export function PolicyPage({ eyebrow, title, intro, updated, sections, status }: PolicyPageProps) {
   return (
     <div className="relative overflow-hidden">
       <div className="absolute -top-40 -right-40 w-[480px] h-[480px] rounded-full bg-orange-600/10 blur-3xl pointer-events-none" />
@@ -34,7 +38,9 @@ export function PolicyPage({ eyebrow, title, intro, updated, sections }: PolicyP
             {title}
           </h1>
           <p className="text-base text-stone-300 font-light leading-relaxed max-w-2xl">{intro}</p>
-          <p className="text-[11px] uppercase tracking-widest text-stone-500">Last updated: {updated}</p>
+          {updated && (
+            <p className="text-[11px] uppercase tracking-widest text-stone-500">Last updated: {updated}</p>
+          )}
           <div className="w-24 h-px bg-gradient-to-r from-orange-500 to-transparent" />
         </header>
 
@@ -53,9 +59,10 @@ export function PolicyPage({ eyebrow, title, intro, updated, sections }: PolicyP
 
         {/* Sections */}
         <div className="space-y-4">
-          {sections.map((s, i) => (
+          {status}
+          {!status && sections.map((s, i) => (
             <section
-              key={s.title}
+              key={s.key ?? s.title}
               className="relative rounded-2xl bg-stone-900/50 border border-stone-800 p-6 sm:p-8"
             >
               <div className="absolute top-0 left-6 right-6 h-px bg-gradient-to-r from-orange-500/70 via-amber-400/40 to-transparent" />

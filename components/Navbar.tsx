@@ -12,6 +12,7 @@ import {
   MenuIcon,
   XIcon,
 } from "./Icons";
+import { ThemeToggle } from "./ThemeToggle";
 
 const emptySubscribe = () => () => { };
 
@@ -112,6 +113,9 @@ export function Navbar() {
 
             {/* Actions: Search, Wishlist, Cart */}
             <div className="flex items-center space-x-2 sm:space-x-3">
+              {/* Light / Dark toggle */}
+              <ThemeToggle />
+
               {/* Search Trigger */}
               <button
                 onClick={() => setIsSearchOpen(true)}

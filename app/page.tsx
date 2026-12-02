@@ -52,8 +52,8 @@ export default function HomePage() {
           className="absolute inset-0 pointer-events-none transition-all duration-700"
           style={{
             background: isHeroLightOn
-              ? "radial-gradient(circle at 65% 45%, rgba(255, 106, 26, 0.4) 0%, rgba(20, 10, 4, 0.4) 60%, #140a04 100%)"
-              : "radial-gradient(circle at 65% 45%, rgba(20, 10, 4, 0.2) 0%, #0c0704 100%)",
+              ? "var(--hero-halo-on)"
+              : "var(--hero-halo-off)",
           }}
         />
 

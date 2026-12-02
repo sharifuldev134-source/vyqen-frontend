@@ -192,6 +192,7 @@ export function LampCarousel3D() {
       rimL.position.set(-4, 2, -3);
       const spot = new THREE.PointLight(0xffd9a0, 0, 14, 1.6);
       scene.add(hemi, key, rimL, spot);
+      const isLightTheme = () => !document.documentElement.classList.contains("theme-dark");
 
       // 4. PROCEDURAL ASSETS
       const gc = document.createElement("canvas");
@@ -584,6 +585,7 @@ export function LampCarousel3D() {
 
         const mob = isMobile();
 
+        const lightTheme = isLightTheme();
         lamps.forEach((L, i) => {
           const u = L.userData;
           const cp = carouselPose(i, pC);
@@ -642,7 +644,13 @@ export function LampCarousel3D() {
           const b = 0.3 + u.lit * 0.7;
           u.imgMat.color.setRGB(b, b, b);
           u.frameMat.emissiveIntensity = 0.05 + u.lit * 0.25;
-          u.glow.material.opacity = u.lit * 0.55;
+          // Additive glow vanishes on a light stage, so blend normally there
+          const glowBlend = lightTheme ? THREE.NormalBlending : THREE.AdditiveBlending;
+          if (u.glow.material.blending !== glowBlend) {
+            u.glow.material.blending = glowBlend;
+            u.glow.material.needsUpdate = true;
+          }
+          u.glow.material.opacity = u.lit * (lightTheme ? 0.35 : 0.55);
         });
 
         if (detailIndex !== null) {
@@ -757,10 +765,10 @@ export function LampCarousel3D() {
       {/* 2. Interactive 3D Stage */}
       <div
         ref={containerRef}
-        className="relative w-full h-[600px] sm:h-[660px] md:h-[700px] rounded-3xl overflow-hidden bg-gradient-to-b from-[#140a04] via-[#0B0B0D] to-[#120803] border border-orange-500/30 shadow-2xl select-none"
+        className="stage-carousel relative w-full h-[600px] sm:h-[660px] md:h-[700px] rounded-3xl overflow-hidden border border-orange-500/30 shadow-2xl select-none"
       >
         {/* Dynamic Warm Ambient Vignette */}
-        <div className="absolute inset-0 bg-radial from-orange-600/15 via-transparent to-black/80 pointer-events-none" />
+        <div className="absolute inset-0 stage-vignette pointer-events-none" />
 
         {/* 3D WebGL Canvas */}
         <canvas
@@ -771,7 +779,7 @@ export function LampCarousel3D() {
 
         {/* Loading Spinner */}
         {!isLoaded && (
-          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#0B0B0D]/95 space-y-3 pointer-events-none">
+          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center stage-loading space-y-3 pointer-events-none">
             <div className="w-10 h-10 rounded-full border-2 border-orange-500/30 border-t-orange-500 animate-spin" />
             <span className="text-xs text-orange-400 font-mono tracking-wider">
               Sculpting Atelier Carousel...
@@ -805,7 +813,7 @@ export function LampCarousel3D() {
 
         {/* DETAIL PANEL OVERLAY (Slides in when a lamp is tapped) */}
         {activeDetail !== null && activeLamp && (
-          <div className="absolute inset-y-0 left-0 z-30 w-full sm:w-[380px] p-6 sm:p-8 flex flex-col justify-between bg-gradient-to-r from-[#0B0B0D]/95 via-[#0B0B0D]/90 to-transparent backdrop-blur-sm pointer-events-auto animate-fade-in">
+          <div className="absolute inset-y-0 left-0 z-30 w-full sm:w-[380px] p-6 sm:p-8 flex flex-col justify-between stage-panel backdrop-blur-sm pointer-events-auto animate-fade-in">
             {/* Top Close */}
             <div className="flex items-center justify-between">
               <span className="text-[10px] uppercase font-bold tracking-[0.25em] text-orange-400 bg-orange-950/80 px-3 py-1 rounded-full border border-orange-500/40">
@@ -815,7 +823,7 @@ export function LampCarousel3D() {
               <button
                 type="button"
                 onClick={() => threeRef.current?.closeDetail()}
-                className="p-2 rounded-full bg-stone-900/80 hover:bg-stone-800 text-stone-300 hover:text-white border border-stone-700/60 transition-colors cursor-pointer"
+                className="p-2 rounded-full bg-stone-900/80 hover:bg-stone-800 text-stone-300 hover:text-stone-100 border border-stone-700/60 transition-colors cursor-pointer"
                 title="Return to Lineup (Escape)"
               >
                 <XIcon className="w-4 h-4" />

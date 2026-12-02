@@ -35,7 +35,7 @@ export function QuickViewModal() {
         {/* Close Button */}
         <button
           onClick={() => setQuickViewProduct(null)}
-          className="absolute top-4 right-4 z-20 p-2.5 rounded-full bg-stone-950/60 hover:bg-stone-800 text-stone-300 hover:text-white transition-colors border border-stone-700/60"
+          className="absolute top-4 right-4 z-20 p-2.5 rounded-full bg-stone-950/60 hover:bg-stone-800 text-stone-300 hover:text-stone-100 transition-colors border border-stone-700/60"
         >
           <XIcon className="w-5 h-5" />
         </button>
