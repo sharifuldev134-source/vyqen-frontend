@@ -12,7 +12,7 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product }: ProductCardProps) {
-  const { addToCart, toggleWishlist, isInWishlist, setQuickViewProduct, formatPrice } = useCart();
+  const { addToCart, toggleWishlist, isInWishlist, openProductPage, formatPrice } = useCart();
   const [isHovered, setIsHovered] = useState(false);
   const isWish = isInWishlist(product.id);
   const isOutOfStock = product.inStock === false;
@@ -75,11 +75,11 @@ export function ProductCard({ product }: ProductCardProps) {
         {/* Quick View Hover Pill */}
         <div className="absolute bottom-3 inset-x-3 z-10 flex gap-2 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300">
           <button
-            onClick={() => setQuickViewProduct(product)}
+            onClick={() => openProductPage(product)}
             className="flex-1 py-2.5 px-3 rounded-2xl bg-stone-950/80 backdrop-blur-md hover:bg-stone-900 text-stone-200 border border-stone-700/80 text-xs font-medium tracking-wide flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
           >
             <EyeIcon className="w-4 h-4 text-orange-400" />
-            <span>Quick View</span>
+            <span>View Details</span>
           </button>
           {!isOutOfStock && (
             <button

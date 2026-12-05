@@ -18,12 +18,12 @@ export function CheckoutModal() {
 
   const [step, setStep] = useState<"form" | "processing" | "confirmed">("form");
   const [formData, setFormData] = useState({
-    name: "Rifat Miah",
-    email: "vyqen.tech@gmail.com",
-    address: "60 Feet Road, Mirpur",
-    city: "Dhaka",
+    name: "",
+    email: "",
+    address: "",
+    city: "",
     country: "Bangladesh",
-    phone: "01904482088",
+    phone: "",
     description: "",
     deliveryZone: "inside" as "inside" | "outside",
   });
@@ -150,9 +150,10 @@ export function CheckoutModal() {
                   <input
                     required
                     type="text"
+                    placeholder="Your full name"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full bg-stone-800/80 border border-stone-700 rounded-xl px-3 py-2 text-stone-100 focus:outline-none focus:border-orange-500 text-xs"
+                    className="w-full bg-stone-800/80 border border-stone-700 rounded-xl px-3 py-2 text-stone-100 placeholder-stone-500 focus:outline-none focus:border-orange-500 text-xs"
                   />
                 </div>
                 <div>
@@ -160,9 +161,10 @@ export function CheckoutModal() {
                   <input
                     required
                     type="tel"
+                    placeholder="01XXXXXXXXX"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    className="w-full bg-stone-800/80 border border-stone-700 rounded-xl px-3 py-2 text-stone-100 focus:outline-none focus:border-orange-500 text-xs"
+                    className="w-full bg-stone-800/80 border border-stone-700 rounded-xl px-3 py-2 text-stone-100 placeholder-stone-500 focus:outline-none focus:border-orange-500 text-xs"
                   />
                 </div>
                 <div>
@@ -171,9 +173,10 @@ export function CheckoutModal() {
                   </label>
                   <input
                     type="email"
+                    placeholder="you@example.com"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full bg-stone-800/80 border border-stone-700 rounded-xl px-3 py-2 text-stone-100 focus:outline-none focus:border-orange-500 text-xs"
+                    className="w-full bg-stone-800/80 border border-stone-700 rounded-xl px-3 py-2 text-stone-100 placeholder-stone-500 focus:outline-none focus:border-orange-500 text-xs"
                   />
                 </div>
                 <div>
@@ -181,19 +184,21 @@ export function CheckoutModal() {
                   <input
                     required
                     type="text"
+                    placeholder="e.g. Dhaka"
                     value={formData.city}
                     onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                    className="w-full bg-stone-800/80 border border-stone-700 rounded-xl px-3 py-2 text-stone-100 focus:outline-none focus:border-orange-500 text-xs"
+                    className="w-full bg-stone-800/80 border border-stone-700 rounded-xl px-3 py-2 text-stone-100 placeholder-stone-500 focus:outline-none focus:border-orange-500 text-xs"
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="text-stone-300 block mb-1 text-[11px]">Street Address</label>
+                  <label className="text-stone-300 block mb-1 text-[11px]">Full Address</label>
                   <input
                     required
                     type="text"
+                    placeholder="House no, road, area, thana"
                     value={formData.address}
                     onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                    className="w-full bg-stone-800/80 border border-stone-700 rounded-xl px-3 py-2 text-stone-100 focus:outline-none focus:border-orange-500 text-xs"
+                    className="w-full bg-stone-800/80 border border-stone-700 rounded-xl px-3 py-2 text-stone-100 placeholder-stone-500 focus:outline-none focus:border-orange-500 text-xs"
                   />
                 </div>
                 <div className="sm:col-span-2">

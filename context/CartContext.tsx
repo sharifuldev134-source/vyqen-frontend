@@ -1,6 +1,7 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { Product } from "@/data/products";
 
 export interface CartItem {
@@ -30,8 +31,7 @@ interface CartContextType {
   toggleWishlist: (productId: string) => void;
   isInWishlist: (productId: string) => boolean;
 
-  quickViewProduct: Product | null;
-  setQuickViewProduct: (product: Product | null) => void;
+  openProductPage: (product: Product) => void;
 
   isSearchOpen: boolean;
   setIsSearchOpen: (open: boolean) => void;
@@ -86,7 +86,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   });
 
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
+  const router = useRouter();
+  const openProductPage = useCallback(
+    (product: Product) => router.push(`/products/${product.id}`),
+    [router]
+  );
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [couponCode, setCouponCode] = useState("");
@@ -236,8 +240,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         wishlist,
         toggleWishlist,
         isInWishlist,
-        quickViewProduct,
-        setQuickViewProduct,
+        openProductPage,
         isSearchOpen,
         setIsSearchOpen,
         isCheckoutOpen,

@@ -6,7 +6,6 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
 import { SearchModal } from "@/components/SearchModal";
-import { QuickViewModal } from "@/components/QuickViewModal";
 import { CheckoutModal } from "@/components/CheckoutModal";
 import { Toast } from "@/components/Toast";
 
@@ -40,7 +39,6 @@ export default function RootLayout({
           <Footer />
           <CartDrawer />
           <SearchModal />
-          <QuickViewModal />
           <CheckoutModal />
           <Toast />
         </CartProvider>

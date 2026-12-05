@@ -864,16 +864,6 @@ export function LampCarousel3D() {
                 <ArrowRightIcon className="w-3.5 h-3.5" />
               </Link>
 
-              {/* Interaction Guide */}
-              <div className="bg-stone-950/60 p-3 rounded-2xl border border-orange-500/20 text-[11px] text-stone-400 space-y-1.5">
-                <div className="flex items-center gap-2 text-orange-300 font-medium">
-                  <span>💡 Interactive 360° Inspection</span>
-                </div>
-                <p className="text-[10px] leading-relaxed text-stone-400">
-                  Drag left or right to spin. Tap the piece to toggle the warm amber light.
-                </p>
-              </div>
-
               {/* Cord Switch Button */}
               <button
                 type="button"

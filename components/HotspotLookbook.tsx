@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { PRODUCTS, Product } from "@/data/products";
 import { useCart } from "@/context/CartContext";
-import { SparklesIcon, ShoppingBagIcon, EyeIcon, ArrowRightIcon } from "./Icons";
+import { SparklesIcon, ShoppingBagIcon, ArrowRightIcon } from "./Icons";
 
 interface Hotspot {
   x: number; // percentage from left
@@ -14,7 +14,7 @@ interface Hotspot {
 }
 
 export function HotspotLookbook() {
-  const { addToCart, setQuickViewProduct, formatPrice } = useCart();
+  const { addToCart, formatPrice } = useCart();
   const [activeSpot, setActiveSpot] = useState<string | null>("solis-amber-table-lamp");
 
   // Interior Scene with Hotspot coordinates
@@ -125,13 +125,6 @@ export function HotspotLookbook() {
                     >
                       <ShoppingBagIcon className="w-3.5 h-3.5" />
                       <span>Add to Bag</span>
-                    </button>
-                    <button
-                      onClick={() => setQuickViewProduct(product)}
-                      className="p-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 transition-colors cursor-pointer"
-                      title="Quick View"
-                    >
-                      <EyeIcon className="w-4 h-4 text-orange-400" />
                     </button>
                     <Link
                       href={`/products/${product.id}`}

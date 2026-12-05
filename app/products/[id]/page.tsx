@@ -85,7 +85,7 @@ export default function ProductDetailPage() {
               alt={product.name}
               fill
               priority
-              className="object-cover transition-all duration-500"
+              className="object-contain p-4 sm:p-6 transition-all duration-500"
               sizes="(max-width: 1024px) 100vw, 700px"
             />
 
@@ -123,7 +123,7 @@ export default function ProductDetailPage() {
                     : "border-stone-800 opacity-60 hover:opacity-100"
                 }`}
               >
-                <Image src={img} alt="preview" fill className="object-cover" sizes="80px" />
+                <Image src={img} alt="preview" fill className="object-contain p-1" sizes="80px" />
               </button>
             ))}
           </div>
@@ -173,6 +173,34 @@ export default function ProductDetailPage() {
               {product.description}
             </p>
 
+            {/* Quick Specs */}
+            {(() => {
+              const specs = [
+                { label: "Output", value: product.isApi ? product.output : product.lumens },
+                { label: "Power", value: product.isApi ? product.power : product.wattage },
+                {
+                  label: "Craft",
+                  value: product.isApi ? product.craft : product.materials.join(", "),
+                },
+                { label: "Dimensions", value: product.dimensions },
+                { label: "Warranty", value: product.warranty },
+              ].filter((x) => x.value);
+              if (specs.length === 0) return null;
+              return (
+                <div className="mt-6 grid grid-cols-2 gap-3 text-xs">
+                  {specs.map((x) => (
+                    <div
+                      key={x.label}
+                      className="p-3 rounded-2xl bg-stone-900/60 border border-stone-800"
+                    >
+                      <span className="text-stone-400 block mb-0.5">{x.label}</span>
+                      <strong className="text-stone-100 font-medium break-words">{x.value}</strong>
+                    </div>
+                  ))}
+                </div>
+              );
+            })()}
+
             {/* Key Features Bullet Points */}
             <div className="mt-6 space-y-2">
               {product.features.map((feat, i) => (
@@ -214,7 +242,7 @@ export default function ProductDetailPage() {
               >
                 <ShoppingBagIcon className="w-4 h-4" />
                 <span>
-                  {product.isGaming || product.category === "Console Stand" ? "Order 3D Stand" : "Commission Luminaire"} • {formatPrice(product.price * qty)}
+                  Add to Bag • {formatPrice(product.price * qty)}
                 </span>
               </button>
             </div>

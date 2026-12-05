@@ -16,7 +16,7 @@ import {
 } from "./Icons";
 
 export function ConsoleStandsSection() {
-  const { addToCart, setQuickViewProduct, formatPrice, showToast } = useCart();
+  const { addToCart, openProductPage, formatPrice, showToast } = useCart();
   const [addedId, setAddedId] = useState<string | null>(null);
 
   // Gaming products from the API (category type "gaming")
@@ -108,9 +108,9 @@ export function ConsoleStandsSection() {
 
                 {/* Mobile Quick View Button (always visible) */}
                 <button
-                  onClick={() => setQuickViewProduct(stand)}
+                  onClick={() => openProductPage(stand)}
                   className="sm:hidden absolute top-3 right-3 z-10 p-2.5 rounded-full bg-stone-950/70 backdrop-blur-md text-stone-200 border border-stone-700/60 active:scale-95 transition-transform"
-                  aria-label="Quick view"
+                  aria-label="View details"
                 >
                   <EyeIcon className="w-4 h-4 text-orange-400" />
                 </button>
@@ -118,11 +118,11 @@ export function ConsoleStandsSection() {
                 {/* Quick View Hover Pill (desktop) */}
                 <div className="hidden sm:flex absolute bottom-3 inset-x-3 z-10 gap-2 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300">
                   <button
-                    onClick={() => setQuickViewProduct(stand)}
+                    onClick={() => openProductPage(stand)}
                     className="flex-1 py-2.5 px-3 rounded-2xl bg-stone-950/85 backdrop-blur-md hover:bg-stone-900 text-stone-200 border border-stone-700/80 text-xs font-medium tracking-wide flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <EyeIcon className="w-4 h-4 text-orange-400" />
-                    <span>Quick Specs</span>
+                    <span>View Details</span>
                   </button>
                   <button
                     onClick={() => handleAddToCart(stand)}

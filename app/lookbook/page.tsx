@@ -8,7 +8,6 @@ import { useCart } from "@/context/CartContext";
 import {
   SparklesIcon,
   ShoppingBagIcon,
-  EyeIcon,
   ArrowRightIcon,
   MapPinIcon,
 } from "@/components/Icons";
@@ -29,7 +28,7 @@ interface EditorialLook {
 }
 
 export default function LookbookPage() {
-  const { addToCart, setQuickViewProduct, formatPrice } = useCart();
+  const { addToCart, formatPrice } = useCart();
   const [activeFilter, setActiveFilter] = useState<string>("All");
   const [activeHotspot, setActiveHotspot] = useState<{ lookId: string; productId: string } | null>({
     lookId: "penthouse-01",
@@ -223,13 +222,6 @@ export default function LookbookPage() {
                           >
                             <ShoppingBagIcon className="w-3.5 h-3.5" />
                             <span>Add to Bag</span>
-                          </button>
-                          <button
-                            onClick={() => setQuickViewProduct(product)}
-                            className="p-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 transition-colors"
-                            title="Quick View"
-                          >
-                            <EyeIcon className="w-4 h-4 text-orange-400" />
                           </button>
                           <Link
                             href={`/products/${product.id}`}

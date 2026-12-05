@@ -47,7 +47,7 @@ function ProductsContent() {
   const [search, setSearch] = useState<string>("");
   const [sortBy, setSortBy] = useState<"featured" | "price-asc" | "price-desc" | "rating">("featured");
 
-  const { addToCart, setQuickViewProduct, formatPrice, showToast } = useCart();
+  const { addToCart, openProductPage, formatPrice, showToast } = useCart();
   const [addedId, setAddedId] = useState<string | null>(null);
 
   const { data: categoriesData } = useGetAllCategoriesQuery();
@@ -500,7 +500,7 @@ function ProductsContent() {
                       {/* Quick Actions */}
                       <div className="absolute bottom-3 inset-x-3 z-10 flex gap-2 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300">
                         <button
-                          onClick={() => setQuickViewProduct(stand)}
+                          onClick={() => openProductPage(stand)}
                           className="flex-1 py-2 px-3 rounded-xl bg-stone-950/85 backdrop-blur-md hover:bg-stone-900 text-stone-200 border border-stone-700 text-xs font-medium flex items-center justify-center gap-1.5"
                         >
                           <EyeIcon className="w-3.5 h-3.5 text-orange-400" />
