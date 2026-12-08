@@ -11,6 +11,7 @@ interface ApiProduct {
   price: number;
   originalPrice: number | null;
   inStock: boolean;
+  stockQuantity?: number;
   stockStatusText?: string;
   images: string[];
   specifications?: {
@@ -56,6 +57,7 @@ export const mapApiProduct = (p: ApiProduct): Product => {
     warranty: s.warranty,
     isInsured: s.isInsured,
     inStock: p.inStock,
+    stockQuantity: p.stockQuantity,
     designer: "",
     dimensions: "",
     materials: s.craft ? [s.craft] : [],

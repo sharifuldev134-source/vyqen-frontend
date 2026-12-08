@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Product } from "@/data/products";
-import { useCart } from "@/context/CartContext";
+import { useCart, getMaxQty } from "@/context/CartContext";
 import { StarIcon, ShoppingBagIcon, HeartIcon, EyeIcon } from "./Icons";
 
 interface ProductCardProps {
@@ -15,7 +15,7 @@ export function ProductCard({ product }: ProductCardProps) {
   const { addToCart, toggleWishlist, isInWishlist, openProductPage, formatPrice } = useCart();
   const [isHovered, setIsHovered] = useState(false);
   const isWish = isInWishlist(product.id);
-  const isOutOfStock = product.inStock === false;
+  const isOutOfStock = getMaxQty(product) <= 0;
 
   return (
     <div
@@ -148,6 +148,25 @@ export function ProductCard({ product }: ProductCardProps) {
             Details &rarr;
           </Link>
         </div>
+
+        {/* Pre-order via WhatsApp when out of stock */}
+        {isOutOfStock && (
+          <div className="p-3 rounded-2xl bg-red-500/10 border border-red-500/30 space-y-2">
+            <p className="text-[11px] text-stone-300 leading-snug">
+              Out of stock. For pre-order, please contact us on WhatsApp.
+            </p>
+            <a
+              href={`https://wa.me/8801904482088?text=${encodeURIComponent(
+                `Hi, I want to pre-order "${product.name}".`
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-medium uppercase tracking-wider flex items-center justify-center transition-all"
+            >
+              Pre-order on WhatsApp
+            </a>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -29,7 +29,7 @@ export default function ProductDetailPage() {
   const allProducts = [...(apiProducts ?? []), ...PRODUCTS];
   const product = localProduct ?? apiProduct;
 
-  const { addToCart, toggleWishlist, isInWishlist, formatPrice } = useCart();
+  const { addToCart, toggleWishlist, isInWishlist, formatPrice, cart } = useCart();
   const [activeImg, setActiveImg] = useState(0);
   const [qty, setQty] = useState(1);
   const [activeTab, setActiveTab] = useState<"specs" | "craft" | "shipping">("specs");
@@ -56,6 +56,14 @@ export default function ProductDetailPage() {
   }
 
   const isWish = isInWishlist(product.id);
+  const stockQty = product.stockQuantity;
+  const hasQtyLimit = product.isApi && typeof stockQty === "number";
+  const isOutOfStock = !product.inStock || (hasQtyLimit && stockQty <= 0);
+  const maxQty = hasQtyLimit ? Math.max(stockQty, 0) : Infinity;
+  const inCartQty = cart.find((i) => i.product.id === product.id)?.quantity ?? 0;
+  const whatsappLink = `https://wa.me/8801904482088?text=${encodeURIComponent(
+    `Hi, I want to pre-order "${product.name}".`
+  )}`;
   const related = allProducts.filter((p) => p.id !== product.id && p.category === product.category)
     .concat(allProducts.filter((p) => p.id !== product.id && p.category !== product.category))
     .slice(0, 4);
@@ -153,13 +161,15 @@ export default function ProductDetailPage() {
               )}
               <span
                 className={`text-xs font-medium ml-auto flex items-center gap-1 ${
-                  product.inStock ? "text-emerald-400" : "text-red-400"
+                  !isOutOfStock ? "text-emerald-400" : "text-red-400"
                 }`}
               >
-                {product.inStock && <CheckIcon className="w-3.5 h-3.5" />}
+                {!isOutOfStock && <CheckIcon className="w-3.5 h-3.5" />}
                 {product.isApi
-                  ? product.inStock
-                    ? product.stockStatusText || "In Stock"
+                  ? !isOutOfStock
+                    ? hasQtyLimit
+                      ? `${product.stockStatusText || "In Stock"} (${stockQty} left)`
+                      : product.stockStatusText || "In Stock"
                     : "Out of Stock"
                   : "Hand-inspected & in stock"}
               </span>
@@ -216,6 +226,38 @@ export default function ProductDetailPage() {
 
           {/* Quantity & Buy CTA */}
           <div className="space-y-4 pt-4 border-t border-stone-800">
+            {isOutOfStock ? (
+              <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/30 space-y-3">
+                <p className="text-sm text-red-300 font-medium">
+                  This product is currently out of stock and cannot be ordered.
+                </p>
+                <p className="text-xs text-stone-300">
+                  For pre-order, please contact us on WhatsApp.
+                </p>
+                <a
+                  href={whatsappLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-4 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs uppercase tracking-widest shadow-xl shadow-emerald-600/30 transition-all flex items-center justify-center gap-2"
+                >
+                  Pre-order on WhatsApp
+                </a>
+              </div>
+            ) : (
+            <>
+            {hasQtyLimit && (
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-stone-400">
+                  Stock Quantity:{" "}
+                  <strong className={stockQty <= 3 ? "text-amber-400" : "text-emerald-400"}>
+                    {stockQty} available
+                  </strong>
+                </span>
+                {inCartQty > 0 && (
+                  <span className="text-stone-400">{inCartQty} already in your bag</span>
+                )}
+              </div>
+            )}
             <div className="flex items-center gap-3">
               {/* Stepper */}
               <div className="flex items-center border border-stone-700 rounded-2xl bg-stone-900/90 px-3 py-2">
@@ -227,8 +269,9 @@ export default function ProductDetailPage() {
                 </button>
                 <span className="px-4 text-sm font-semibold text-stone-100">{qty}</span>
                 <button
-                  onClick={() => setQty(qty + 1)}
-                  className="p-1 hover:text-orange-400 text-stone-400 text-sm"
+                  onClick={() => setQty(Math.min(maxQty, qty + 1))}
+                  disabled={qty >= maxQty}
+                  className="p-1 hover:text-orange-400 text-stone-400 text-sm disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   +
                 </button>
@@ -236,8 +279,8 @@ export default function ProductDetailPage() {
 
               {/* Add to Bag */}
               <button
-                onClick={() => addToCart(product, qty)}
-                disabled={!product.inStock}
+                onClick={() => addToCart(product, Math.min(qty, maxQty))}
+                disabled={isOutOfStock}
                 className="flex-1 disabled:opacity-50 disabled:cursor-not-allowed py-4 px-6 rounded-2xl bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-medium text-xs uppercase tracking-widest shadow-xl shadow-orange-600/35 transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <ShoppingBagIcon className="w-4 h-4" />
@@ -246,6 +289,8 @@ export default function ProductDetailPage() {
                 </span>
               </button>
             </div>
+            </>
+            )}
 
             {/* Trust Assurances */}
             {product.isApi ? (

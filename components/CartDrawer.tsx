@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useCart } from "@/context/CartContext";
+import { useCart, getMaxQty } from "@/context/CartContext";
 import { XIcon, ShoppingBagIcon, PlusIcon, MinusIcon, ArrowRightIcon, TruckIcon, SparklesIcon } from "./Icons";
 
 export function CartDrawer() {
@@ -124,6 +124,11 @@ export function CartDrawer() {
                         </button>
                       </div>
 
+                      {Number.isFinite(getMaxQty(item.product)) && (
+                        <p className="text-[11px] text-stone-400 mt-0.5">
+                          Stock Quantity: {getMaxQty(item.product)}
+                        </p>
+                      )}
                       <p className="text-xs text-orange-300/80 mt-0.5">
                         {item.selectedTemp || item.product.colorTemperature}
                       </p>
@@ -143,7 +148,8 @@ export function CartDrawer() {
                         </span>
                         <button
                           onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
-                          className="p-1.5 hover:text-orange-400 text-stone-400 transition-colors"
+                          disabled={item.quantity >= getMaxQty(item.product)}
+                          className="p-1.5 hover:text-orange-400 text-stone-400 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                           aria-label="Increase quantity"
                         >
                           <PlusIcon className="w-3.5 h-3.5" />

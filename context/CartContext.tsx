@@ -1,8 +1,9 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { Product } from "@/data/products";
+import { useGetAllProductsQuery } from "@/redux/api/productApi";
 
 export interface CartItem {
   product: Product;
@@ -50,10 +51,19 @@ interface CartContextType {
   setAmbiance: (a: Ambiance) => void;
 }
 
+// Max units a customer can order: API stockQuantity if provided, otherwise unlimited.
+export const getMaxQty = (product: Product): number => {
+  if (product.inStock === false) return 0;
+  if (product.isApi && typeof product.stockQuantity === "number") {
+    return Math.max(product.stockQuantity, 0);
+  }
+  return Infinity;
+};
+
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  const [cart, setCart] = useState<CartItem[]>(() => {
+  const [rawCart, setCart] = useState<CartItem[]>(() => {
     if (typeof window === "undefined") return [];
     try {
       const saved = localStorage.getItem("vyqen_cart");
@@ -133,6 +143,20 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     return `৳${Math.round(amount).toLocaleString()}`;
   };
 
+  // Keep cart items in sync with live stock from the API (the saved cart may hold stale product data)
+  const { data: liveProducts } = useGetAllProductsQuery();
+  const cart = useMemo(() => {
+    if (!liveProducts) return rawCart;
+    const byId = new Map(liveProducts.map((p) => [p.id, p]));
+    return rawCart
+      .map((item) => {
+        const fresh = item.product.isApi ? byId.get(item.product.id) : undefined;
+        if (!fresh) return item;
+        return { ...item, product: fresh, quantity: Math.min(item.quantity, getMaxQty(fresh)) };
+      })
+      .filter((item) => item.quantity > 0);
+  }, [rawCart, liveProducts]);
+
   // Save to local storage
   useEffect(() => {
     try {
@@ -158,18 +182,36 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   };
 
   const addToCart = (product: Product, quantity = 1, selectedTemp?: string) => {
+    const max = getMaxQty(product);
+    const existing = cart.find((item) => item.product.id === product.id);
+    const currentQty = existing?.quantity ?? 0;
+    const allowed = Math.min(quantity, max - currentQty);
+
+    if (allowed <= 0) {
+      showToast(
+        max <= 0
+          ? `"${product.name}" is out of stock`
+          : `Only ${max} of "${product.name}" available. Already in your bag.`
+      );
+      setIsCartOpen(true);
+      return;
+    }
+
     setCart((prev) => {
-      const existing = prev.find((item) => item.product.id === product.id);
-      if (existing) {
+      if (prev.some((item) => item.product.id === product.id)) {
         return prev.map((item) =>
           item.product.id === product.id
-            ? { ...item, quantity: item.quantity + quantity }
+            ? { ...item, product, quantity: Math.min(item.quantity + allowed, max) }
             : item
         );
       }
-      return [...prev, { product, quantity, selectedTemp: selectedTemp || product.colorTemperature }];
+      return [...prev, { product, quantity: allowed, selectedTemp: selectedTemp || product.colorTemperature }];
     });
-    showToast(`Added "${product.name}" to your bag`);
+    showToast(
+      allowed < quantity
+        ? `Only ${max} of "${product.name}" available. Added ${allowed} to your bag.`
+        : `Added "${product.name}" to your bag`
+    );
     setIsCartOpen(true);
   };
 
@@ -182,9 +224,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       removeFromCart(productId);
       return;
     }
+    const item = cart.find((i) => i.product.id === productId);
+    const max = item ? getMaxQty(item.product) : Infinity;
+    if (quantity > max) {
+      showToast(`Only ${max} available in stock`);
+    }
     setCart((prev) =>
-      prev.map((item) =>
-        item.product.id === productId ? { ...item, quantity } : item
+      prev.map((i) =>
+        i.product.id === productId ? { ...i, quantity: Math.min(quantity, max) } : i
       )
     );
   };

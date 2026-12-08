@@ -14,6 +14,7 @@ export interface Product {
   isGaming?: boolean;
   isApi?: boolean;
   stockStatusText?: string;
+  stockQuantity?: number;
   output?: string;
   power?: string;
   craft?: string;
