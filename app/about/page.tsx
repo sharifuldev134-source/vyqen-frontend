@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { PageHeader } from "@/components/PageHeader";
 import {
   SunIcon,
   LayersIcon,
@@ -29,35 +30,22 @@ const PILLARS = [
   {
     icon: TruckIcon,
     title: "Delivered Nationwide",
-    desc: "60৳ inside Dhaka, 120৳ to every other district.",
+    desc: "৳70 inside Dhaka (2-3 days), ৳120 outside (3-5 days). Cash on delivery.",
   },
 ];
 
 export default function AboutPage() {
   return (
     <div className="relative overflow-hidden">
-      {/* Ambient glow */}
       <div className="absolute -top-40 -right-40 w-[520px] h-[520px] rounded-full bg-orange-600/10 blur-3xl pointer-events-none" />
 
-      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 space-y-20">
-        {/* 1. Intro */}
-        <section className="space-y-6">
-          <span className="text-xs uppercase tracking-[0.35em] text-orange-400 font-semibold">
-            Our Story
-          </span>
-          <h1 className="font-serif text-5xl sm:text-7xl font-light text-stone-100 leading-[1.05] tracking-tight">
-            About{" "}
-            <span className="italic bg-gradient-to-r from-orange-400 via-amber-300 to-orange-500 bg-clip-text text-transparent">
-              Vyqen
-            </span>
-          </h1>
-          <p className="max-w-3xl text-base sm:text-lg text-stone-300 font-light leading-relaxed">
-            Vyqen designs and makes warm, sculptural lamps and precision 3D-printed console &amp; controller
-            stands. Every piece starts as a digital model, is printed layer by layer, then finished by hand
-            and fitted with its light.
-          </p>
-          <div className="w-24 h-px bg-gradient-to-r from-orange-500 to-transparent" />
-        </section>
+      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-16 sm:space-y-20">
+        <PageHeader
+          eyebrow="Our story"
+          title="About"
+          highlight="Vyqen"
+          desc="We design and make warm lamps and 3D printed console stands. Every piece starts as a digital model, is printed layer by layer, then finished by hand in Dhaka."
+        />
 
         {/* 2. Pillars */}
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -66,7 +54,6 @@ export default function AboutPage() {
               key={title}
               className="group relative rounded-2xl bg-stone-900/60 border border-stone-800 hover:border-orange-500/40 p-6 transition-colors"
             >
-              <div className="absolute top-0 left-6 right-6 h-px bg-gradient-to-r from-orange-500/80 via-amber-400/60 to-transparent" />
               <span className="w-11 h-11 rounded-xl bg-orange-600/10 border border-orange-500/30 flex items-center justify-center text-orange-400 mb-5 group-hover:bg-orange-600/20 transition-colors">
                 <Icon className="w-5 h-5" />
               </span>

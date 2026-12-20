@@ -32,7 +32,7 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      className="p-2.5 rounded-full text-stone-300 hover:text-orange-300 hover:bg-stone-850 transition-colors cursor-pointer"
+      className="p-2 sm:p-2.5 rounded-full text-stone-300 hover:text-orange-300 hover:bg-stone-850 transition-colors cursor-pointer"
       title={isDark ? "Switch to light mode" : "Switch to dark mode"}
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
     >

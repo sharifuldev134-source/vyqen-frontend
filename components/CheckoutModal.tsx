@@ -1,15 +1,19 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { useCreateOrderMutation } from "@/redux/api/orderApi";
 import { XIcon, CheckIcon, ShieldCheckIcon, TruckIcon } from "./Icons";
+
+const BD_PHONE = /^(?:\+?88)?01[3-9]\d{8}$/;
 
 export function CheckoutModal() {
   const {
     cart,
     cartSubtotal,
     discount,
+    couponCode,
     clearCart,
     isCheckoutOpen,
     setIsCheckoutOpen,
@@ -28,6 +32,7 @@ export function CheckoutModal() {
     deliveryZone: "inside" as "inside" | "outside",
   });
   const [orderId, setOrderId] = useState("");
+  const [paidTotal, setPaidTotal] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [createOrder] = useCreateOrderMutation();
 
@@ -39,43 +44,52 @@ export function CheckoutModal() {
     setStep("form");
     setError("");
     setOrderId("");
+    setPaidTotal(null);
   };
 
-  const deliveryFee = formData.deliveryZone === "inside" ? 60 : 120;
-  const netSubtotal = Math.max(0, cartSubtotal - discount);
+  const deliveryFee = formData.deliveryZone === "inside" ? 70 : 120;
+  // Same rounding as the server so the shown total matches the order
+  const netSubtotal = Math.max(0, cartSubtotal - Math.round(discount));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (step === "processing") return; // no double submit
     setError("");
+    if (cart.length === 0) {
+      setError("Your bag is empty.");
+      return;
+    }
+    if (!BD_PHONE.test(formData.phone.replace(/[\s-]/g, ""))) {
+      setError("Please enter a valid Bangladeshi mobile number (01XXXXXXXXX).");
+      return;
+    }
     setStep("processing");
 
-    const discountAmount = Math.round(discount);
     try {
       const res = await createOrder({
         items: cart.map((item) => ({
           productId: item.product.id,
           quantity: item.quantity,
-          price: item.product.price,
         })),
         deliveryDestination: {
-          fullName: formData.name,
-          contactPhone: formData.phone,
+          fullName: formData.name.trim(),
+          contactPhone: formData.phone.trim(),
           email: formData.email.trim() || undefined,
-          city: formData.city,
-          streetAddress: formData.address,
-          orderNotes: formData.description || undefined,
+          city: formData.city.trim(),
+          streetAddress: formData.address.trim(),
+          orderNotes: formData.description.trim() || undefined,
         },
+        // The server checks the promo code and calculates every amount
         pricing: {
-          subtotal: Math.round(cartSubtotal),
-          ...(discountAmount > 0 ? { discount: discountAmount } : {}),
+          ...(couponCode ? { promoCode: couponCode } : {}),
           deliveryArea: formData.deliveryZone === "inside" ? "inside_dhaka" : "outside_dhaka",
-          deliveryCharge: deliveryFee,
-          totalAmount: Math.round(netSubtotal) + deliveryFee,
         },
       }).unwrap();
 
-      const ref = res.data?.orderId ?? res.data?.orderNumber ?? res.data?._id ?? "";
+      const ref = res.data?.orderNumber ?? res.data?.orderId ?? res.data?._id ?? "";
       setOrderId(ref);
+      const p = res.data?.pricing;
+      setPaidTotal(p ? p.totalAmount + p.deliveryCharge : null);
       setStep("confirmed");
       clearCart();
     } catch (err) {
@@ -122,9 +136,9 @@ export function CheckoutModal() {
             </span>
             <div>
               <h3 className="font-serif text-base sm:text-lg font-medium text-stone-100 leading-tight">
-                Atelier Concierge Checkout
+                Checkout
               </h3>
-              <p className="text-[11px] text-orange-300/80">Secured 256-bit encrypted transaction</p>
+              <p className="text-[11px] text-orange-300/80">Cash on delivery • We will call to confirm</p>
             </div>
           </div>
           {step !== "processing" && (
@@ -161,6 +175,9 @@ export function CheckoutModal() {
                   <input
                     required
                     type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    maxLength={16}
                     placeholder="01XXXXXXXXX"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -223,7 +240,7 @@ export function CheckoutModal() {
                   2. Delivery Area & Charges (ডেলিভারি চার্জ)
                 </h4>
                 <span className="text-[10px] text-amber-300 font-medium">
-                  ঢাকার ভেতরে ৬০৳ | বাইরে ১২০৳
+                  ঢাকার ভেতরে ৭০৳ | বাইরে ১২০৳
                 </span>
               </div>
 
@@ -239,9 +256,9 @@ export function CheckoutModal() {
                 >
                   <div className="flex items-center justify-between font-semibold">
                     <span className="text-stone-100">ঢাকার ভেতরে</span>
-                    <span className="text-amber-300 font-bold">60 Tk</span>
+                    <span className="text-amber-300 font-bold">70 Tk</span>
                   </div>
-                  <div className="text-[10px] text-stone-400 mt-0.5">Inside Dhaka (24-48h)</div>
+                  <div className="text-[10px] text-stone-400 mt-0.5">Inside Dhaka (2-3 days)</div>
                 </button>
 
                 <button
@@ -257,7 +274,7 @@ export function CheckoutModal() {
                     <span className="text-stone-100">ঢাকার বাইরে</span>
                     <span className="text-amber-300 font-bold">120 Tk</span>
                   </div>
-                  <div className="text-[10px] text-stone-400 mt-0.5">Outside Dhaka (2-3d)</div>
+                  <div className="text-[10px] text-stone-400 mt-0.5">Outside Dhaka (3-5 days)</div>
                 </button>
               </div>
             </div>
@@ -270,18 +287,18 @@ export function CheckoutModal() {
               </div>
               {discount > 0 && (
                 <div className="flex justify-between text-emerald-400">
-                  <span>Special Member Discount</span>
+                  <span>Promo Discount{couponCode ? ` (${couponCode})` : ""}</span>
                   <span>-{formatPrice(discount)}</span>
                 </div>
               )}
               <div className="flex justify-between text-stone-400">
                 <span>Delivery Charge</span>
                 <span className="text-amber-300 font-medium">
-                  {formData.deliveryZone === "inside" ? "60 ৳ (ঢাকার ভেতরে)" : "120 ৳ (ঢাকার বাইরে)"}
+                  {formData.deliveryZone === "inside" ? "70 ৳ (ঢাকার ভেতরে)" : "120 ৳ (ঢাকার বাইরে)"}
                 </span>
               </div>
               <div className="pt-1.5 border-t border-stone-800 flex justify-between font-serif text-sm font-medium text-amber-300">
-                <span>Total Amount Due</span>
+                <span>Total Amount Due (Cash on Delivery)</span>
                 <span>
                   ৳{(Math.round(netSubtotal) + deliveryFee).toLocaleString()}
                 </span>
@@ -296,7 +313,8 @@ export function CheckoutModal() {
 
             <button
               type="submit"
-              className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-medium text-xs sm:text-sm tracking-wider shadow-xl shadow-orange-600/30 transition-all cursor-pointer flex items-center justify-center gap-2"
+              disabled={cart.length === 0}
+              className="disabled:opacity-50 disabled:cursor-not-allowed w-full py-3 px-4 rounded-xl bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-medium text-xs sm:text-sm tracking-wider shadow-xl shadow-orange-600/30 transition-all cursor-pointer flex items-center justify-center gap-2"
             >
               <span>Confirm Order • অর্ডার সম্পন্ন করুন</span>
             </button>
@@ -336,8 +354,14 @@ export function CheckoutModal() {
             <div className="bg-stone-950/70 p-4 rounded-2xl border border-stone-800 text-xs text-left space-y-2 max-w-sm mx-auto">
               {orderId && (
                 <div className="flex justify-between">
-                  <span className="text-stone-400">Order Reference:</span>
-                  <strong className="text-amber-300 font-mono">{orderId}</strong>
+                  <span className="text-stone-400">Order Number:</span>
+                  <strong className="text-amber-300 font-mono select-all">{orderId}</strong>
+                </div>
+              )}
+              {paidTotal !== null && (
+                <div className="flex justify-between">
+                  <span className="text-stone-400">Pay on Delivery:</span>
+                  <strong className="text-amber-300">৳{paidTotal.toLocaleString()}</strong>
                 </div>
               )}
               <div className="flex justify-between">
@@ -347,7 +371,7 @@ export function CheckoutModal() {
               <div className="flex justify-between">
                 <span className="text-stone-400">Delivery Zone:</span>
                 <span className="text-orange-300 font-medium">
-                  {formData.deliveryZone === "inside" ? "Inside Dhaka (60 Tk)" : "Outside Dhaka (120 Tk)"}
+                  {formData.deliveryZone === "inside" ? "Inside Dhaka (70 Tk)" : "Outside Dhaka (120 Tk)"}
                 </span>
               </div>
               {formData.description && (
@@ -359,19 +383,29 @@ export function CheckoutModal() {
               <div className="flex justify-between pt-1 border-t border-stone-800/80">
                 <span className="text-stone-400">Estimated Delivery:</span>
                 <span className="text-amber-300 font-medium">
-                  {formData.deliveryZone === "inside" ? "Within 24-48 Hours (Dhaka)" : "Within 2-3 Days (Courier)"}
+                  {formData.deliveryZone === "inside" ? "Within 2-3 Days (Dhaka)" : "Within 3-5 Days (Courier)"}
                 </span>
               </div>
             </div>
 
             <div className="flex items-center justify-center gap-2 text-xs text-stone-400">
               <TruckIcon className="w-4 h-4 text-orange-400" />
-              <span>
-                {formData.email
-                  ? `Tracking details sent to ${formData.email}`
-                  : `We will contact you at ${formData.phone}`}
-              </span>
+              <span>We will call you at {formData.phone} to confirm your order.</span>
             </div>
+
+            {orderId && (
+              <p className="text-[11px] text-stone-500">
+                Save your order number. You can{" "}
+                <Link
+                  href={`/track-order?order=${encodeURIComponent(orderId)}`}
+                  onClick={closeCheckout}
+                  className="text-orange-400 hover:underline"
+                >
+                  track your order
+                </Link>{" "}
+                any time with it and your phone number.
+              </p>
+            )}
 
             <button
               onClick={closeCheckout}

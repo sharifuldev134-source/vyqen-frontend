@@ -1,10 +1,12 @@
 import React from "react";
 import Link from "next/link";
 import { LampIcon, MailIcon, PhoneIcon, MapPinIcon, TruckIcon } from "./Icons";
+import { CurrentYear } from "./CurrentYear";
 
 const SHOP_LINKS = [
   { label: "All Products", href: "/products" },
-  { label: "3D Printed Stands", href: "/products?category=Console+Stand" },
+  { label: "Lamps", href: "/products?dept=lighting" },
+  { label: "3D Printed Stands", href: "/products?dept=stands" },
   { label: "Wishlist", href: "/wishlist" },
 ];
 
@@ -22,7 +24,7 @@ const POLICY_LINKS = [
 
 export function Footer() {
   return (
-    <footer className="bg-gradient-to-b from-stone-950 via-stone-900 to-stone-950 text-stone-300 border-t border-orange-500/20 pt-16 pb-10">
+    <footer className="bg-gradient-to-b from-stone-950 via-stone-900 to-stone-950 text-stone-300 border-t border-stone-800 pt-16 pb-24 sm:pb-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-10 pb-12">
           {/* Brand */}
@@ -35,8 +37,8 @@ export function Footer() {
             </Link>
 
             <p className="text-xs text-stone-400 leading-relaxed max-w-sm">
-              Warm, sculptural lamps and precision 3D-printed console stands, designed and finished at our
-              studio in Dhaka and delivered across Bangladesh.
+              Handmade lamps and 3D printed desk pieces from our studio in Dhaka. Delivered all over
+              Bangladesh, cash on delivery.
             </p>
 
             <div className="space-y-2 text-xs text-stone-400 pt-1">
@@ -108,10 +110,10 @@ export function Footer() {
 
         {/* Bottom Bar */}
         <div className="pt-8 border-t border-stone-800/80 flex flex-col sm:flex-row items-center justify-between text-xs text-stone-500 gap-3">
-          <p>&copy; {new Date().getFullYear()} VYQEN. All rights reserved.</p>
+          <p>&copy; <CurrentYear /> VYQEN. All rights reserved.</p>
           <p className="flex items-center gap-2">
             <TruckIcon className="w-4 h-4 text-orange-400" />
-            <span>Delivery: 60৳ inside Dhaka • 120৳ outside Dhaka</span>
+            <span>Delivery: ৳70 inside Dhaka (2-3 days) • ৳120 outside (3-5 days)</span>
           </p>
         </div>
       </div>

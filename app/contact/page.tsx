@@ -5,7 +5,6 @@ import {
   MailIcon,
   PhoneIcon,
   MapPinIcon,
-  SparklesIcon,
   CheckIcon,
   ShieldCheckIcon,
   PlusIcon,
@@ -13,6 +12,7 @@ import {
   ArrowRightIcon,
 } from "@/components/Icons";
 import { useCart } from "@/context/CartContext";
+import { PageHeader } from "@/components/PageHeader";
 import { useCreateContactMutation } from "@/redux/api/contactApi";
 
 export default function ContactPage() {
@@ -56,57 +56,40 @@ export default function ContactPage() {
 
   const faqs = [
     {
-      q: "Are Vyqen luminaires compatible with universal voltages (110V and 220V - 240V)?",
-      a: "Yes. All our integrated LED drivers and transformers operate flawlessly across standard 100V–240V international grids. We automatically ship appropriate power cords and regional canopy mounts based on your delivery country.",
+      q: "How do I pay?",
+      a: "Cash on Delivery. You pay the delivery person when your order reaches you, no advance payment needed.",
     },
     {
-      q: "Can I commission bespoke drop lengths for double-height atriums or stairwells?",
-      a: "Absolutely. Our standard pendants include 2.5 meters of braided textile cord. For architectural installations requiring 5m to 12m drops, select 'Custom Architectural Project' in the inquiry form and our engineering team will tailor your suspension cables.",
+      q: "How much is delivery and how long does it take?",
+      a: "Inside Dhaka ৳70 (2-3 days). Outside Dhaka ৳120 by courier (3-5 days). We call you to confirm before we ship.",
     },
     {
-      q: "What is your coverage if a mouth-blown glass shade is damaged during shipping?",
-      a: "Every shipment is 100% insured with white-glove courier handling. In the rare event of transit damage, notify us within 48 hours and we immediately dispatch a hand-inspected replacement shade at zero charge.",
+      q: "What if my product arrives damaged?",
+      a: "Send us a photo on WhatsApp within 48 hours of delivery and we will replace it or fix it at no extra cost.",
     },
     {
-      q: "Are the LEDs dimmable with standard wall switches or smart home systems (Lutron, Caseta, DALI)?",
-      a: "Yes. Our luminaires are engineered with zero-flicker architectural drivers compatible with standard TRIAC, ELV, and 0-10V dimmers, as well as leading Lutron, Control4, and Crestron smart lighting processors.",
+      q: "Can I get a custom design or colour?",
+      a: "Yes. Message us on WhatsApp or use the form above with what you have in mind, and we will share options and price.",
     },
     {
-      q: "Do you offer trade discounts for interior designers and architects?",
-      a: "We offer dedicated trade pricing, expedited atelier queueing, and 3D Revit/CAD models for accredited design professionals. Please submit your business credentials via the form above.",
+      q: "How can I check where my order is?",
+      a: "Use the Track Order page with your order number and phone number, or just message us on WhatsApp.",
     },
   ];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-20">
-      {/* 1. HEADER HERO */}
-      <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-stone-950 via-orange-950/40 to-stone-950 border border-orange-500/30 p-8 sm:p-16 text-center">
-        <div className="relative z-10 max-w-2xl mx-auto space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-orange-950/70 border border-orange-500/40 text-orange-300 text-xs uppercase tracking-widest font-medium">
-            <SparklesIcon className="w-3.5 h-3.5 text-amber-400" />
-            <span>Private Concierge & Trade Studio</span>
-          </div>
-
-          <h1 className="font-serif text-3xl sm:text-5xl font-light text-stone-100 tracking-tight leading-tight">
-            Your Space,{" "}
-            <span className="italic font-normal bg-gradient-to-r from-orange-400 via-amber-300 to-orange-500 bg-clip-text text-transparent">
-              Your Story.
-            </span>
-          </h1>
-
-          <p className="text-xs sm:text-sm text-stone-300 font-light max-w-xl mx-auto leading-relaxed">
-            Whether inquiring about an existing luminaire, commissioning a custom architectural chandelier, or booking an atelier walkthrough, our lighting architects are at your service.
-          </p>
-        </div>
-
-        {/* Ambient Halo */}
-        <div className="absolute inset-0 bg-radial from-orange-500/10 via-transparent to-transparent pointer-events-none" />
-      </div>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-14 sm:space-y-20">
+      <PageHeader
+        eyebrow="Contact"
+        title="We're here"
+        highlight="to help."
+        desc="Questions about a product, an order or a custom piece? Send a message or reach us on WhatsApp. We usually reply the same day."
+      />
 
       {/* 2. CONTACT GRID: FORM & DIRECT DETAILS */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
         {/* Left: Contact Form (7 Cols) */}
-        <div className="lg:col-span-7 bg-stone-900/60 rounded-3xl p-6 sm:p-10 border border-orange-500/20 backdrop-blur-md">
+        <div className="lg:col-span-7 bg-stone-900/60 rounded-3xl p-6 sm:p-10 border border-stone-800">
           {submitted ? (
             <div className="py-16 text-center space-y-5">
               <div className="w-16 h-16 mx-auto rounded-full bg-gradient-to-tr from-orange-600 to-amber-500 flex items-center justify-center text-white shadow-xl shadow-orange-600/40">
@@ -140,7 +123,7 @@ export default function ContactPage() {
                   Send A Message
                 </span>
                 <h3 className="font-serif text-2xl text-stone-100 font-light mt-1">
-                  Get In Touch
+                  Write to us
                 </h3>
               </div>
 
@@ -211,7 +194,7 @@ export default function ContactPage() {
 
               <div className="flex items-center justify-center gap-2 text-[11px] text-stone-500 pt-1">
                 <ShieldCheckIcon className="w-3.5 h-3.5 text-orange-400" />
-                <span>Strict privacy guaranteed. We never share client interior data.</span>
+                <span>Your details are only used to reply to you.</span>
               </div>
             </form>
           )}
@@ -219,12 +202,12 @@ export default function ContactPage() {
 
         {/* Right: Direct Concierge & Showrooms (5 Cols) */}
         <div className="lg:col-span-5 space-y-6">
-          <div className="bg-stone-900/60 rounded-3xl p-6 sm:p-8 border border-orange-500/20 backdrop-blur-md space-y-5">
+          <div className="bg-stone-900/60 rounded-3xl p-6 sm:p-8 border border-stone-800 space-y-5">
             <span className="text-xs uppercase tracking-widest text-orange-400 font-semibold">
               Direct Contact
             </span>
             <h3 className="font-serif text-2xl text-stone-100 font-light">
-              Atelier Concierge
+              Reach us directly
             </h3>
 
             <div className="space-y-4 text-xs">
@@ -247,7 +230,7 @@ export default function ContactPage() {
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 text-xs text-orange-400 hover:text-orange-300 transition-colors font-medium"
                     >
-                      <span>Direct WhatsApp Message &rarr;</span>
+                      <span>Message on WhatsApp &rarr;</span>
                     </a>
                   </div>
                   <p className="text-[11px] text-stone-500 mt-1">Mon–Sat, 10:00 AM – 8:00 PM BST</p>
@@ -259,14 +242,14 @@ export default function ContactPage() {
                   <MailIcon className="w-4 h-4" />
                 </div>
                 <div>
-                  <span className="text-stone-400 block">Electronic Mail</span>
+                  <span className="text-stone-400 block">Email</span>
                   <a
                     href="mailto:vyqen.tech@gmail.com"
                     className="text-stone-100 font-medium hover:text-orange-400 transition-colors"
                   >
                     vyqen.tech@gmail.com
                   </a>
-                  <p className="text-[11px] text-stone-500 mt-0.5">Average response time: 2 hours</p>
+                  <p className="text-[11px] text-stone-500 mt-0.5">We usually reply the same day</p>
                 </div>
               </div>
 
@@ -275,7 +258,7 @@ export default function ContactPage() {
                   <MapPinIcon className="w-4 h-4" />
                 </div>
                 <div>
-                  <span className="text-stone-400 block">Studio & Atelier</span>
+                  <span className="text-stone-400 block">Studio</span>
                   <p className="text-stone-200 font-medium leading-relaxed">
                     60 Feet Road, Mirpur
                     <br />
@@ -287,35 +270,32 @@ export default function ContactPage() {
             </div>
           </div>
 
-          {/* Trade Benefits Card */}
-          <div className="bg-gradient-to-br from-orange-950/70 via-stone-900 to-stone-950 rounded-3xl p-6 sm:p-8 border border-orange-500/30 space-y-3">
-            <span className="text-xs uppercase tracking-widest text-amber-300 font-semibold flex items-center gap-1.5">
-              <SparklesIcon className="w-3.5 h-3.5 text-orange-400" />
-              Trade Program For Architects
-            </span>
-            <p className="text-xs text-stone-300 leading-relaxed">
-              Are you an architect or interior design firm? Join our trade network for exclusive tier pricing, customized canopy fabrications, photometrics IES files, and finish samples.
-            </p>
-            <div className="pt-2">
-              <a
-                href="mailto:vyqen.tech@gmail.com?subject=Trade%20Program%20Application"
-                className="text-xs text-orange-400 hover:text-orange-300 font-medium underline underline-offset-4 decoration-orange-500/40 inline-flex items-center gap-1"
-              >
-                <span>Apply for Trade Credentials &rarr;</span>
-              </a>
+          {/* Quick WhatsApp */}
+          <a
+            href="https://wa.me/8801904482088"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group flex items-center justify-between gap-4 rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-orange-950/60 via-stone-900 to-stone-950 border border-orange-500/30 hover:border-orange-500/60 transition-colors"
+          >
+            <div>
+              <span className="text-[11px] uppercase tracking-[0.25em] text-amber-300 font-semibold">Fastest way</span>
+              <p className="font-serif text-xl text-stone-100 font-light mt-1">Chat with us on WhatsApp</p>
             </div>
-          </div>
+            <span className="w-11 h-11 rounded-full bg-gradient-to-r from-orange-600 to-amber-600 text-white flex items-center justify-center shrink-0 group-hover:translate-x-0.5 transition-transform">
+              <ArrowRightIcon className="w-4 h-4" />
+            </span>
+          </a>
         </div>
       </div>
 
       {/* 3. FREQUENTLY ASKED QUESTIONS ACCORDION */}
-      <div className="space-y-8 pt-8 border-t border-orange-500/20">
+      <div className="space-y-8">
         <div className="text-center max-w-xl mx-auto">
           <span className="text-xs uppercase tracking-widest text-orange-400 font-semibold">
-            Common Inquiries
+            FAQ
           </span>
           <h2 className="font-serif text-3xl font-light text-stone-100 mt-2">
-            Frequently Asked Questions
+            Common questions
           </h2>
         </div>
 

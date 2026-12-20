@@ -1,109 +1,127 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useGetAllProductsQuery } from "@/redux/api/productApi";
 import { useGetAllCategoriesQuery } from "@/redux/api/categoryApi";
-import { Spinner } from "@/components/Spinner";
 import { ProductCard } from "@/components/ProductCard";
 import { LampCarousel3D } from "@/components/LampCarousel3D";
 import { ConsoleStandsSection } from "@/components/ConsoleStandsSection";
 import {
-  LampIcon,
-  SparklesIcon,
   ArrowRightIcon,
   ShieldCheckIcon,
+  TruckIcon,
+  SparklesIcon,
+  PhoneIcon,
 } from "@/components/Icons";
+
+const WHATSAPP_LINK = `https://wa.me/8801904482088?text=${encodeURIComponent("Hi VYQEN! Can you help me choose a lamp?")}`;
+
+const TRUST_POINTS = [
+  { icon: ShieldCheckIcon, title: "Cash on Delivery", desc: "Pay when it reaches you" },
+  { icon: TruckIcon, title: "All Over Bangladesh", desc: "Dhaka 2-3 days • Outside 3-5 days" },
+  { icon: SparklesIcon, title: "Handmade in Dhaka", desc: "Every piece checked by hand" },
+  { icon: PhoneIcon, title: "Real Support", desc: "Talk to us on WhatsApp" },
+];
 
 export default function HomePage() {
   // Hero lamp: click to switch its backlight on / off
   const [isHeroLightOn, setIsHeroLightOn] = useState(true);
 
-  // Filter tabs for Featured section
-  const [activeTab, setActiveTab] = useState<string>("All");
-  const tabsRef = useRef<HTMLDivElement>(null);
-  const scrollTabs = (dir: 1 | -1) =>
-    tabsRef.current?.scrollBy({ left: dir * 240, behavior: "smooth" });
-
   const { data: apiProducts, isLoading: productsLoading } = useGetAllProductsQuery();
   const { data: categoriesData } = useGetAllCategoriesQuery();
-  const lightingTabs = [
-    "All",
-    "Best Sellers",
-    ...(categoriesData?.data ?? []).filter((c) => c.isActive && c.type !== "gaming").map((c) => c.name),
-  ];
+  const products = useMemo(() => apiProducts ?? [], [apiProducts]);
 
-  const filteredProducts = (apiProducts ?? [])
-    .filter((p) => !p.isGaming)
-    .filter((p) => {
-      if (activeTab === "All") return true;
-      if (activeTab === "Best Sellers") return p.badge?.toLowerCase() === "best seller";
-      return p.category === activeTab;
-    });
+  // Shop by category: active categories that have products, with a product photo
+  const categoryTiles = useMemo(() => {
+    return (categoriesData?.data ?? [])
+      .filter((c) => c.isActive)
+      .map((c) => {
+        const inCat = products.filter((p) => p.category === c.name);
+        return { name: c.name, count: inCat.length, image: inCat.find((p) => p.image)?.image };
+      })
+      .filter((c) => c.count > 0)
+      .slice(0, 6);
+  }, [categoriesData, products]);
+
+  // Featured: lighting, in stock first, badged (NEW etc.) first
+  const featured = useMemo(
+    () =>
+      products
+        .filter((p) => !p.isGaming)
+        .sort((a, b) => (a.inStock === b.inStock ? (a.badge ? 0 : 1) - (b.badge ? 0 : 1) : a.inStock ? -1 : 1))
+        .slice(0, 8),
+    [products]
+  );
 
   return (
-    <div className="space-y-28 pb-24">
-      {/* 1. HERO SECTION WITH FEATURED LAMP */}
-      <section className="relative min-h-[92vh] flex items-center justify-center overflow-hidden pt-8 pb-16 px-4 sm:px-6 lg:px-8 border-b border-orange-500/20">
-        {/* Warm ambient halo behind the featured lamp */}
+    <div className="space-y-24 sm:space-y-28 pb-24">
+      {/* 1. HERO */}
+      <section className="relative min-h-[80vh] flex items-center justify-center overflow-hidden pt-8 pb-14 px-4 sm:px-6 lg:px-8">
         <div
           className="absolute inset-0 pointer-events-none transition-all duration-700"
           style={{ background: isHeroLightOn ? "var(--hero-halo-on)" : "var(--hero-halo-off)" }}
         />
 
-        <div className="relative max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-          {/* Hero Left Content */}
+        <div className="relative max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
           <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
+            <span className="inline-block text-[11px] uppercase tracking-[0.3em] text-orange-400 font-semibold">
+              Handmade lamps • Dhaka
+            </span>
             <h1 className="font-serif text-4xl sm:text-6xl lg:text-7xl font-light text-stone-100 tracking-tight leading-[1.08]">
-              Sculpting Light, <br />
+              Warm light for <br />
               <span className="italic font-normal bg-gradient-to-r from-orange-400 via-amber-300 to-orange-500 bg-clip-text text-transparent">
-                Defining Atmosphere.
+                calm spaces.
               </span>
             </h1>
 
-            <p className="text-stone-300 text-sm sm:text-base lg:text-lg max-w-xl font-light leading-relaxed mx-auto lg:mx-0">
-              Bespoke mouth-blown amber crystal and hand-spun solid brass luminaires. Crafted in limited atelier editions to infuse contemporary spaces with serene warmth.
+            <p className="text-stone-300 text-sm sm:text-base lg:text-lg max-w-lg font-light leading-relaxed mx-auto lg:mx-0">
+              Beautiful lamps and 3D printed desk pieces, made by hand and delivered to your door.
             </p>
 
-            {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-1">
               <Link
                 href="/products"
-                className="w-full sm:w-auto px-8 py-4 rounded-full bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-medium text-sm tracking-widest uppercase shadow-xl shadow-orange-600/35 transition-all flex items-center justify-center gap-2 group cursor-pointer"
+                className="w-full sm:w-auto px-8 py-4 rounded-full bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-medium text-sm tracking-widest uppercase shadow-xl shadow-orange-600/35 transition-all flex items-center justify-center gap-2 group"
               >
-                <span>Explore Lamp</span>
+                Shop Now
                 <ArrowRightIcon className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </Link>
               <Link
                 href="/about"
-                className="w-full sm:w-auto px-7 py-4 rounded-full bg-stone-900/80 hover:bg-stone-850 text-stone-200 border border-orange-500/30 font-medium text-sm tracking-wider uppercase transition-colors text-center cursor-pointer"
+                className="w-full sm:w-auto px-7 py-4 rounded-full text-stone-200 border border-stone-700 hover:border-orange-500/50 hover:text-orange-200 font-medium text-sm tracking-wider uppercase transition-colors text-center"
               >
-                Atelier Craft Story
+                Our Story
               </Link>
             </div>
+
+            <ul className="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 pt-2 text-xs text-stone-400">
+              <li className="flex items-center gap-1.5">
+                <ShieldCheckIcon className="w-4 h-4 text-orange-400" /> Cash on Delivery
+              </li>
+              <li className="flex items-center gap-1.5">
+                <TruckIcon className="w-4 h-4 text-orange-400" /> Delivery all over Bangladesh
+              </li>
+            </ul>
           </div>
 
-          {/* Hero Right: Featured lamp */}
+          {/* Featured lamp: tap to switch on / off */}
           <div className="lg:col-span-5 flex flex-col items-center">
-            <div className="relative w-full max-w-md mx-auto">
-              {/* soft glow from the lit panel */}
+            <div className="relative w-full max-w-sm sm:max-w-md mx-auto">
               <div
                 className={`absolute inset-[12%] rounded-full bg-amber-400/40 blur-3xl animate-pulse-warmth pointer-events-none transition-opacity duration-700 ${
                   isHeroLightOn ? "opacity-100" : "!opacity-0"
                 }`}
               />
-              {/* ground shadow, shrinks as the lamp rises */}
               <div className="absolute left-[18%] right-[18%] -bottom-6 h-6 rounded-[50%] animate-hero-shadow pointer-events-none [background:radial-gradient(ellipse_at_center,rgba(60,30,10,0.45),transparent_70%)]" />
               <button
                 type="button"
                 onClick={() => setIsHeroLightOn((on) => !on)}
                 aria-pressed={isHeroLightOn}
                 aria-label={isHeroLightOn ? "Turn the lamp off" : "Turn the lamp on"}
-                title={isHeroLightOn ? "Turn the lamp off" : "Turn the lamp on"}
                 className="relative block w-full animate-hero-float cursor-pointer rounded-[40%] focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/60"
               >
-                {/* unlit lamp underneath, lit lamp fades over it */}
                 <Image
                   src="/images/hero-deer-lamp-off.png"
                   alt=""
@@ -134,161 +152,133 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 2. CURATED CATEGORY SPOTLIGHT — 3D 7-LAMP ATELIER CAROUSEL */}
+      {/* 2. SHOP BY CATEGORY */}
+      {categoryTiles.length > 1 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          <SectionHeading eyebrow="Find your piece" title="Shop by Category" href="/products" linkLabel="All products" />
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+            {categoryTiles.map((c) => (
+              <Link
+                key={c.name}
+                href={`/products?category=${encodeURIComponent(c.name)}`}
+                className="group relative aspect-[4/5] rounded-2xl overflow-hidden bg-stone-900 border border-stone-800 hover:border-orange-500/50 transition-colors"
+              >
+                {c.image && (
+                  <Image
+                    src={c.image}
+                    alt=""
+                    fill
+                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 16vw"
+                  />
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-stone-950/90 via-stone-950/20 to-transparent" />
+                <div className="absolute bottom-0 inset-x-0 p-3 sm:p-4">
+                  <p className="font-serif text-base text-white leading-tight">{c.name}</p>
+                  <p className="text-[11px] text-orange-300 mt-0.5 flex items-center gap-1">
+                    {c.count} {c.count === 1 ? "item" : "items"}
+                    <ArrowRightIcon className="w-3 h-3 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 3. NEW ARRIVALS: interactive 3D carousel */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <LampCarousel3D />
       </section>
 
-      {/* 3. FEATURED MASTERPIECES */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
-          <div>
-            <span className="text-xs uppercase tracking-[0.25em] text-orange-400 font-semibold">
-              Atelier Highlights
-            </span>
-            <h2 className="font-serif text-3xl sm:text-4xl font-light text-stone-100 mt-2">
-              Featured Lighting Masterpieces
-            </h2>
-          </div>
-
-          {/* Filter Pills */}
-          <div className="flex items-center gap-2 min-w-0 sm:max-w-[60%]">
-            <button
-              onClick={() => scrollTabs(-1)}
-              aria-label="Scroll categories left"
-              className="shrink-0 p-2 rounded-full bg-stone-900/80 hover:bg-stone-800 text-stone-300 hover:text-orange-400 border border-stone-800 transition-colors cursor-pointer"
-            >
-              <ArrowRightIcon className="w-4 h-4 rotate-180" />
-            </button>
-          <div ref={tabsRef} className="flex items-center gap-2 overflow-x-auto scrollbar-none">
-            {lightingTabs.map((tab) => (
-              <button
-                key={tab}
-                onClick={() => setActiveTab(tab)}
-                className={`px-4 py-2 rounded-full text-xs font-medium tracking-wider uppercase transition-all whitespace-nowrap cursor-pointer ${
-                  activeTab === tab
-                    ? "bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-md shadow-orange-600/30"
-                    : "bg-stone-900/80 hover:bg-stone-800 text-stone-400 hover:text-stone-200 border border-stone-800"
-                }`}
-              >
-                {tab}
-              </button>
+      {/* 4. FEATURED */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <SectionHeading eyebrow="Customer favourites" title="Featured Lamps" href="/products?dept=lighting" linkLabel="View all" />
+        {productsLoading ? (
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="aspect-[4/5] rounded-3xl bg-stone-900/70 border border-stone-800 animate-pulse" />
             ))}
           </div>
-            <button
-              onClick={() => scrollTabs(1)}
-              aria-label="Scroll categories right"
-              className="shrink-0 p-2 rounded-full bg-stone-900/80 hover:bg-stone-800 text-stone-300 hover:text-orange-400 border border-stone-800 transition-colors cursor-pointer"
-            >
-              <ArrowRightIcon className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-
-        {/* Product Cards Grid */}
-        {productsLoading ? (
-          <Spinner />
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {filteredProducts.slice(0, 8).map((product) => (
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+            {featured.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
         )}
       </section>
 
-      {/* 3.5. 3D PRINTED CONSOLE & CONTROLLER STANDS ATELIER */}
+      {/* 5. 3D PRINTED STANDS (hidden when there are none) */}
       <ConsoleStandsSection />
 
-      {/* 5. CRAFTSMANSHIP & MATERIALITY */}
+      {/* 6. WHY VYQEN */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          <div className="space-y-6">
-            <span className="text-xs uppercase tracking-[0.25em] text-orange-400 font-semibold">
-              Artisanal Integrity
-            </span>
-            <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-light text-stone-100 leading-tight">
-              Materials That Age <br />
-              <span className="italic font-normal bg-gradient-to-r from-orange-400 to-amber-300 bg-clip-text text-transparent">
-                With Dignity & Grace.
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {TRUST_POINTS.map((t) => (
+            <div
+              key={t.title}
+              className="p-5 sm:p-6 rounded-3xl bg-stone-900/50 border border-stone-800 hover:border-orange-500/30 transition-colors"
+            >
+              <span className="w-11 h-11 rounded-2xl bg-orange-600/15 text-orange-400 flex items-center justify-center mb-4">
+                <t.icon className="w-5 h-5" />
               </span>
-            </h2>
-            <p className="text-sm text-stone-300 leading-relaxed font-light">
-              We reject fleeting plastic fixtures. Every Vyqen luminaire is created from raw elements that respond to touch, develop rich patinas, and diffuse a healthy circadian spectrum.
-            </p>
-
-            <div className="space-y-4 pt-2">
-              <div className="flex gap-4">
-                <span className="w-10 h-10 rounded-xl bg-orange-600/10 border border-orange-500/30 flex items-center justify-center text-orange-400 shrink-0">
-                  <LampIcon className="w-5 h-5" />
-                </span>
-                <div>
-                  <h4 className="font-serif text-base text-stone-100">Italian Mouth-Blown Glass</h4>
-                  <p className="text-xs text-stone-400 mt-1">
-                    Free-blown by master artisans. Subtle organic ribs and micro-air bubbles refract evening light like twilight water.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex gap-4">
-                <span className="w-10 h-10 rounded-xl bg-orange-600/10 border border-orange-500/30 flex items-center justify-center text-orange-400 shrink-0">
-                  <SparklesIcon className="w-5 h-5" />
-                </span>
-                <div>
-                  <h4 className="font-serif text-base text-stone-100">Solid Spun & Brushed Brass</h4>
-                  <p className="text-xs text-stone-400 mt-1">
-                    Machined from solid brass billets with protective micro-lacquer that ensures warmth without unsightly oxidation.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex gap-4">
-                <span className="w-10 h-10 rounded-xl bg-orange-600/10 border border-orange-500/30 flex items-center justify-center text-orange-400 shrink-0">
-                  <ShieldCheckIcon className="w-5 h-5" />
-                </span>
-                <div>
-                  <h4 className="font-serif text-base text-stone-100">Flicker-Free Warm LEDs</h4>
-                  <p className="text-xs text-stone-400 mt-1">
-                    Proprietary custom phosphor arrays tuned to 2200K - 2700K sunset tones with zero perceptible strobe effect.
-                  </p>
-                </div>
-              </div>
+              <h3 className="font-serif text-base text-stone-100">{t.title}</h3>
+              <p className="text-xs text-stone-400 mt-1 leading-relaxed">{t.desc}</p>
             </div>
-
-            <div className="pt-4">
-              <Link
-                href="/about"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-stone-900 border border-orange-500/40 text-orange-300 hover:text-white hover:bg-orange-600 font-medium text-xs tracking-wider uppercase transition-all"
-              >
-                <span>Read Full Atelier Dossier</span>
-                <ArrowRightIcon className="w-4 h-4" />
-              </Link>
-            </div>
-          </div>
-
-          {/* Imagery Grid */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="relative aspect-[3/4] rounded-3xl overflow-hidden bg-stone-900 border border-orange-500/20 shadow-xl">
-              <Image
-                src="https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=800&q=80"
-                alt="Glass Crafting"
-                fill
-                className="object-cover"
-                sizes="300px"
-              />
-            </div>
-            <div className="relative aspect-[3/4] rounded-3xl overflow-hidden bg-stone-900 border border-orange-500/20 shadow-xl mt-8">
-              <Image
-                src="https://images.unsplash.com/photo-1540932239986-30128078f3c5?auto=format&fit=crop&w=800&q=80"
-                alt="Spun Brass Metalwork"
-                fill
-                className="object-cover"
-                sizes="300px"
-              />
-            </div>
-          </div>
+          ))}
         </div>
       </section>
+
+      {/* 7. HELP BAND */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="relative overflow-hidden rounded-3xl border border-orange-500/30 bg-gradient-to-r from-orange-950/60 via-stone-900 to-stone-950 p-8 sm:p-12 flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
+          <div className="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-orange-600/20 blur-3xl pointer-events-none" />
+          <div className="relative">
+            <h2 className="font-serif text-2xl sm:text-3xl font-light text-stone-100">Not sure which lamp to pick?</h2>
+            <p className="text-sm text-stone-300 mt-2 max-w-lg">
+              Send us a photo of your room on WhatsApp. We&apos;ll suggest the right size and light for it.
+            </p>
+          </div>
+          <a
+            href={WHATSAPP_LINK}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="relative shrink-0 px-7 py-3.5 rounded-full bg-[#25D366] hover:brightness-110 text-white font-medium text-sm tracking-wide shadow-lg shadow-black/30 transition-all flex items-center gap-2"
+          >
+            <PhoneIcon className="w-4 h-4" />
+            Chat on WhatsApp
+          </a>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function SectionHeading({
+  eyebrow,
+  title,
+  href,
+  linkLabel,
+}: {
+  eyebrow: string;
+  title: string;
+  href: string;
+  linkLabel: string;
+}) {
+  return (
+    <div className="flex items-end justify-between gap-4">
+      <div>
+        <span className="text-[11px] uppercase tracking-[0.25em] text-orange-400 font-semibold">{eyebrow}</span>
+        <h2 className="font-serif text-3xl sm:text-4xl font-light text-stone-100 mt-1.5">{title}</h2>
+      </div>
+      <Link
+        href={href}
+        className="shrink-0 text-xs uppercase tracking-widest text-orange-400 hover:text-orange-300 font-medium inline-flex items-center gap-1.5 group"
+      >
+        {linkLabel}
+        <ArrowRightIcon className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+      </Link>
     </div>
   );
 }

@@ -45,10 +45,10 @@ export function CartDrawer() {
               </span>
               <div>
                 <h3 className="font-serif text-lg font-medium text-stone-100">
-                  Your Atelier Bag
+                  Your Bag
                 </h3>
                 <p className="text-xs text-orange-300/80">
-                  {cartCount} {cartCount === 1 ? "luminaire piece" : "luminaire pieces"}
+                  {cartCount} {cartCount === 1 ? "item" : "items"}
                 </p>
               </div>
             </div>
@@ -67,7 +67,7 @@ export function CartDrawer() {
             <span className="flex items-center gap-2">
               <TruckIcon className="w-4 h-4 text-orange-400 shrink-0" />
               <span>
-                ডেলিভারি চার্জ: <strong className="text-amber-300">ঢাকার ভেতরে ৬০ টাকা</strong> | <strong className="text-amber-300">ঢাকার বাইরে ১২০ টাকা</strong>
+                ডেলিভারি চার্জ: <strong className="text-amber-300">ঢাকার ভেতরে ৭০ টাকা</strong> | <strong className="text-amber-300">ঢাকার বাইরে ১২০ টাকা</strong>
               </span>
             </span>
           </div>
@@ -223,11 +223,11 @@ export function CartDrawer() {
                 <div className="flex justify-between">
                   <span>Delivery Charge</span>
                   <span className="text-amber-300">
-                    Dhaka: 60 ৳ | Outside: 120 ৳
+                    Dhaka: 70 ৳ | Outside: 120 ৳
                   </span>
                 </div>
                 <div className="pt-2 border-t border-stone-800 flex justify-between text-base font-serif font-medium text-stone-100">
-                  <span>Subtotal</span>
+                  <span>Total <span className="text-[11px] font-sans text-stone-500">(+ delivery)</span></span>
                   <span className="text-amber-300">
                     {formatPrice(total)}
                   </span>
@@ -247,7 +247,7 @@ export function CartDrawer() {
               </button>
 
               <p className="text-[11px] text-center text-stone-500">
-                Guaranteed safe checkout & 5-year atelier warranty included.
+                Cash on delivery • Pay when you receive it
               </p>
             </div>
           )}

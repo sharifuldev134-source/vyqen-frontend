@@ -76,7 +76,7 @@ interface SingleProductResponse {
 export const productApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getAllProducts: build.query<Product[], void>({
-      query: () => "product/get-all?limit=100",
+      query: () => "product/get-all?limit=500", // whole catalogue; filtering happens on the page
       transformResponse: (res: ProductsResponse) => res.data.map(mapApiProduct),
     }),
     getSingleProduct: build.query<Product, string>({

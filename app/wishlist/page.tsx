@@ -4,6 +4,7 @@ import React, { useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useCart } from "@/context/CartContext";
+import { PageHeader } from "@/components/PageHeader";
 import { PRODUCTS } from "@/data/products";
 import { useGetAllProductsQuery } from "@/redux/api/productApi";
 import {
@@ -43,27 +44,13 @@ export default function WishlistPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
-      {/* Header Banner */}
-      <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-stone-950 via-orange-950/40 to-stone-950 border border-orange-500/30 p-8 sm:p-14 text-center">
-        <div className="relative z-10 max-w-2xl mx-auto space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-orange-950/70 border border-orange-500/40 text-orange-300 text-xs uppercase tracking-widest font-medium">
-            <HeartIcon className="w-3.5 h-3.5 text-orange-400 fill-current" />
-            <span>Private Curatorial Vault</span>
-          </div>
-
-          <h1 className="font-serif text-3xl sm:text-5xl font-light text-stone-100">
-            Your Saved Luminaires
-          </h1>
-
-          <p className="text-xs sm:text-sm text-stone-300 font-light max-w-xl mx-auto leading-relaxed">
-            A sanctuary of your favorite architectural light sculptures. Compare silhouettes, review spatial specifications, or commission for your residence.
-          </p>
-        </div>
-
-        {/* Ambient halo glow */}
-        <div className="absolute inset-0 bg-radial from-orange-500/10 via-transparent to-transparent pointer-events-none" />
-      </div>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-10">
+      <PageHeader
+        eyebrow="Wishlist"
+        title="Your saved"
+        highlight="pieces."
+        desc="Everything you liked, in one place. Add them to your bag when you are ready."
+      />
 
       {/* Main Content */}
       {isResolving ? (
@@ -75,17 +62,17 @@ export default function WishlistPage() {
           </div>
           <div>
             <h3 className="font-serif text-2xl text-stone-100 font-light">
-              Your Curatorial Vault Is Silent
+              Your wishlist is empty
             </h3>
             <p className="text-xs text-stone-400 mt-2 max-w-sm mx-auto leading-relaxed">
-              You haven&apos;t saved any lighting pieces yet. Explore our 2026 collection and tap the heart icon on pieces that inspire your space.
+              Tap the heart on any product to save it here.
             </p>
           </div>
           <Link
             href="/products"
             className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-medium text-xs uppercase tracking-widest transition-all shadow-xl shadow-orange-600/30"
           >
-            <span>Explore Luminaire Collection</span>
+            <span>Browse products</span>
             <ArrowRightIcon className="w-4 h-4" />
           </Link>
         </div>
@@ -113,13 +100,13 @@ export default function WishlistPage() {
                 className="flex-1 sm:flex-none py-3 px-6 rounded-full bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-medium text-xs uppercase tracking-widest shadow-lg shadow-orange-600/30 transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <ShoppingBagIcon className="w-4 h-4" />
-                <span>Move All To Atelier Bag</span>
+                <span>Add all to bag</span>
               </button>
             </div>
           </div>
 
           {/* Saved Items Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
             {savedProducts.map((product) => (
               <div
                 key={product.id}
@@ -187,15 +174,15 @@ export default function WishlistPage() {
           <div className="p-6 rounded-3xl bg-stone-900/40 border border-stone-800 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-stone-400 text-center sm:text-left">
             <div className="flex items-center gap-2.5">
               <ShieldCheckIcon className="w-5 h-5 text-orange-400 shrink-0" />
-              <span>5-Year Comprehensive Atelier Warranty</span>
+              <span>Cash on delivery all over Bangladesh</span>
             </div>
             <div className="flex items-center gap-2.5">
               <TruckIcon className="w-5 h-5 text-orange-400 shrink-0" />
-              <span>Insured White-Glove Transit Worldwide</span>
+              <span>Dhaka 2-3 days • Outside 3-5 days</span>
             </div>
             <div className="flex items-center gap-2.5">
               <SparklesIcon className="w-5 h-5 text-orange-400 shrink-0" />
-              <span>100% Handcrafted Brass & Crystal Glass</span>
+              <span>Handmade in Dhaka</span>
             </div>
           </div>
         </div>

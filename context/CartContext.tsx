@@ -238,6 +238,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const clearCart = () => {
     setCart([]);
+    // A used promo code should not carry over to the next order
+    setCouponCode("");
+    setDiscountPercent(0);
   };
 
   const toggleWishlist = (productId: string) => {

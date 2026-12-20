@@ -8,6 +8,7 @@ import { CartDrawer } from "@/components/CartDrawer";
 import { SearchModal } from "@/components/SearchModal";
 import { CheckoutModal } from "@/components/CheckoutModal";
 import { Toast } from "@/components/Toast";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
 
 export const metadata: Metadata = {
   title: "VYQEN",
@@ -41,6 +42,7 @@ export default function RootLayout({
           <SearchModal />
           <CheckoutModal />
           <Toast />
+          <WhatsAppButton />
         </CartProvider>
         </StoreProvider>
       </body>

@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import React, { useEffect, useMemo, useRef, useState, useCallback, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { Product } from "@/data/products";
@@ -33,6 +33,14 @@ interface LampConfig {
 // Accent colours cycled across the products (glow, label stripe, pill dot)
 const ACCENT_COLORS = ["#FF6A1A", "#F5F2EE", "#7FB069", "#FFD9A0", "#E23D6B", "#8E5CF7", "#17C3B2"];
 
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+const subscribeReducedMotion = (cb: () => void) => {
+  const mq = window.matchMedia?.(REDUCED_MOTION_QUERY);
+  mq?.addEventListener("change", cb);
+  return () => mq?.removeEventListener("change", cb);
+};
+const getReducedMotion = () => window.matchMedia?.(REDUCED_MOTION_QUERY).matches ?? false;
+
 export function LampCarousel3D() {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -61,25 +69,55 @@ export function LampCarousel3D() {
   const [activeDetail, setActiveDetail] = useState<number | null>(null);
   const [activeLampLightOn, setActiveLampLightOn] = useState<boolean>(true);
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
-  const [isAutoOrbit, setIsAutoOrbit] = useState<boolean>(true);
+  // null = follow the system setting (no auto spin with reduced motion), else the user's choice
+  const [orbitChoice, setOrbitChoice] = useState<boolean | null>(null);
+  const reducedMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, () => false);
+  const isAutoOrbit = orbitChoice ?? !reducedMotion;
+  const setIsAutoOrbit = setOrbitChoice;
   const [isMuted, setIsMuted] = useState<boolean>(false);
   const [addedAnimation, setAddedAnimation] = useState<boolean>(false);
+  const [frontIndex, setFrontIndex] = useState<number>(0);
+  const [loadError, setLoadError] = useState<boolean>(false);
 
   // References to communicate with Three.js render loop without re-triggering effect
   const threeRef = useRef<{
     openDetail: (index: number) => void;
     closeDetail: () => void;
     toggleLampLight: (index: number) => void;
-    rotateCarousel: (delta: number) => void;
+    step: (dir: 1 | -1) => void;
+    goTo: (index: number) => void;
+    openFront: () => void;
   } | null>(null);
 
-  // Play switch sound
+  // Read by the render loop through refs, so toggling them never rebuilds the scene
+  const autoOrbitRef = useRef(isAutoOrbit);
+  const mutedRef = useRef(isMuted);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  useEffect(() => {
+    autoOrbitRef.current = isAutoOrbit;
+  }, [isAutoOrbit]);
+  useEffect(() => {
+    mutedRef.current = isMuted;
+  }, [isMuted]);
+
+  // Escape closes the inspection view
+  useEffect(() => {
+    if (activeDetail === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") threeRef.current?.closeDetail();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [activeDetail]);
+
+  // Play switch sound (one shared AudioContext instead of a new one per click)
   const playSound = useCallback((willBeOn: boolean) => {
-    if (isMuted) return;
+    if (mutedRef.current) return;
     try {
       const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
       if (!AudioCtx) return;
-      const ctx = new AudioCtx();
+      if (!audioCtxRef.current) audioCtxRef.current = new AudioCtx();
+      const ctx = audioCtxRef.current!;
       if (ctx.state === "suspended") ctx.resume();
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -96,7 +134,14 @@ export function LampCarousel3D() {
     } catch {
       // ignore
     }
-  }, [isMuted]);
+  }, []);
+
+  useEffect(
+    () => () => {
+      audioCtxRef.current?.close().catch(() => {});
+    },
+    []
+  );
 
   // Handle Add to Cart with Flight Particle Effect
   const handleAddToCart = useCallback((lampIndex: number) => {
@@ -170,18 +215,26 @@ export function LampCarousel3D() {
       const isMobile = () => (container ? container.clientWidth < 640 : window.innerWidth < 640);
 
       // 1. RENDERER
-      const renderer = new THREE.WebGLRenderer({
-        canvas,
-        antialias: true,
-        alpha: true,
-        powerPreference: "high-performance",
-      });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      // Old / low-end phones may not support WebGL: hide the 3D section instead of crashing
+      let renderer: any;
+      try {
+        renderer = new THREE.WebGLRenderer({
+          canvas,
+          antialias: true,
+          alpha: true,
+          powerPreference: "high-performance",
+        });
+      } catch {
+        setLoadError(true);
+        return;
+      }
+      const maxDpr = () => (isMobile() ? 1.5 : 2);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr()));
 
       // 2. SCENE & CAMERA
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
-      camera.position.set(0, 0, 14);
+      camera.position.set(0, 0, 12.5);
 
       // 3. LIGHTS
       const hemi = new THREE.HemisphereLight(0xffffff, 0x221a14, 0.85);
@@ -258,8 +311,8 @@ export function LampCarousel3D() {
       loader.setCrossOrigin("anonymous");
 
       // Max size of the product image panel
-      const MAX_W = 2.2;
-      const MAX_H = 2.3;
+      const MAX_W = 2.5;
+      const MAX_H = 2.6;
       const PANEL_BOTTOM = -1.15;
 
       function buildLamp(c: LampConfig, i: number) {
@@ -335,9 +388,10 @@ export function LampCarousel3D() {
         }
 
         const prox = new THREE.Mesh(
-          new THREE.BoxGeometry(MAX_W, 3.1, 0.6),
+          new THREE.BoxGeometry(MAX_W + 0.2, MAX_H + 0.7, 0.6),
           new THREE.MeshBasicMaterial({ visible: false })
         );
+        prox.position.y = PANEL_BOTTOM + MAX_H / 2 - 0.2;
         prox.userData.lamp = g;
         u.prox = prox;
 
@@ -378,6 +432,12 @@ export function LampCarousel3D() {
       let dragging = false;
       let prevX = 0;
       let hoverIndex = -1;
+      let holdUntil = 0; // auto orbit waits until this time after an interaction
+      let snapIndex = 0;
+      let lastFront = -1;
+      let introT0 = -1;
+      const n = LAMPS_DATA.length;
+      const stepAngle = (2 * Math.PI) / n;
 
       const ss = (a: number, b: number, x: number) => {
         x = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -386,14 +446,41 @@ export function LampCarousel3D() {
       const mix = (a: number, b: number, k: number) => a + (b - a) * k;
       const eo = (x: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
 
+      const angleOf = (i: number, p: number) => i * stepAngle + Math.PI / 2 - p * Math.PI * 1.4 - auto;
+
+      // The lamp nearest the viewer
+      function currentFront() {
+        let best = 0;
+        let bestSin = -Infinity;
+        for (let i = 0; i < n; i++) {
+          const s = Math.sin(angleOf(i, pC));
+          if (s > bestSin) {
+            bestSin = s;
+            best = i;
+          }
+        }
+        return best;
+      }
+
+      // Rotate the shortest way so lamp i ends up in front
+      function snapTo(i: number) {
+        const idx = ((i % n) + n) % n;
+        const want = idx * stepAngle - pC * Math.PI * 1.4;
+        let d = want - (auto + pendingRot);
+        d = ((((d + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI;
+        pendingRot += d;
+        snapIndex = idx;
+        holdUntil = clock.getElapsedTime() + 6;
+      }
+
       function carouselPose(i: number, p: number) {
         const mob = isMobile();
-        const a = (i * 2 * Math.PI) / LAMPS_DATA.length + Math.PI / 2 - p * Math.PI * 1.4 - auto;
+        const a = angleOf(i, p);
         const rx = mob ? 2.5 : 5.0;
         const rz = 3.2;
         return {
           x: Math.cos(a) * rx,
-          y: -0.1,
+          y: 0.25,
           z: Math.sin(a) * rz - rz,
           s: 0.8 + (0.2 * (Math.sin(a) + 1)) / 2,
         };
@@ -437,9 +524,13 @@ export function LampCarousel3D() {
         openDetail: (index: number) => openDetailView(index),
         closeDetail: () => closeDetailView(),
         toggleLampLight: (index: number) => toggleLight(index),
-        rotateCarousel: (delta: number) => {
-          pendingRot += delta;
+        // Left arrow brings the lamp on the left to the front
+        step: (dir: 1 | -1) => {
+          const base = Math.abs(pendingRot) > 0.01 ? snapIndex : currentFront();
+          snapTo(base + dir);
         },
+        goTo: (index: number) => snapTo(index),
+        openFront: () => openDetailView(Math.abs(pendingRot) > 0.01 ? snapIndex : currentFront()),
       };
 
       // Pointer events for Canvas Dragging & Raycasting
@@ -505,9 +596,14 @@ export function LampCarousel3D() {
 
       const onPointerUp = (e: PointerEvent) => {
         const movedDist = Math.hypot(e.clientX - downX, e.clientY - downY);
+        const wasDragging = dragging;
         dragging = false;
 
-        if (movedDist >= 8) return; // Ignore drag clicks
+        if (movedDist >= 8) {
+          // Settle the carousel on the nearest lamp after a drag
+          if (wasDragging && detailIndex === null) snapTo(currentFront());
+          return;
+        }
 
         if (detailIndex !== null) {
           if (downHandle) {
@@ -540,6 +636,10 @@ export function LampCarousel3D() {
         downHandle = false;
       };
       canvas.addEventListener("pointercancel", onPointerCancel);
+      const onPointerLeave = () => {
+        hoverIndex = -1;
+      };
+      canvas.addEventListener("pointerleave", onPointerLeave);
 
       // Scroll listener for subtle parallax advance
       const onScroll = () => {
@@ -550,17 +650,25 @@ export function LampCarousel3D() {
 
       // 6. RENDER LOOP
       const clock = new THREE.Clock();
+      let running = false;
 
       function frame() {
-        if (!isMounted) return;
+        if (!isMounted || !running) return;
         animId = requestAnimationFrame(frame);
 
         const t = clock.getElapsedTime();
         const dt = Math.min(t - lastT, 0.1);
         lastT = t;
 
-        // Auto orbit when in carousel mode
-        if (detailIndex === null && isAutoOrbit) {
+        // Auto orbit in carousel mode; holds while hovering, dragging or right after a click
+        if (
+          detailIndex === null &&
+          autoOrbitRef.current &&
+          !dragging &&
+          hoverIndex < 0 &&
+          t > holdUntil &&
+          Math.abs(pendingRot) < 0.0005
+        ) {
           auto += dt * 0.14;
         }
 
@@ -582,6 +690,14 @@ export function LampCarousel3D() {
         }
         burst += (0 - burst) * 0.05;
 
+        if (detailIndex === null) {
+          const f = currentFront();
+          if (f !== lastFront) {
+            lastFront = f;
+            setFrontIndex(f);
+          }
+        }
+
         const mob = isMobile();
 
         const lightTheme = isLightTheme();
@@ -598,10 +714,11 @@ export function LampCarousel3D() {
 
           if (detailIndex !== null) {
             if (i === detailIndex) {
+              // On phones the info sheet covers the bottom half, so lift the lamp up
               tx = mob ? 0 : 1.8;
-              ty = mob ? 0.6 : 0;
+              ty = mob ? 2.3 : 0.1;
               tz = 0;
-              ts = mob ? 1.15 : 1.45;
+              ts = mob ? 1.0 : 1.4;
               tr = dragRot + burst;
             } else {
               ts = 0; // Fade out other lamps
@@ -622,7 +739,7 @@ export function LampCarousel3D() {
 
             if (hoverIndex === i) ts *= 1.08;
 
-            const e = eo((t - 0.3 - i * 0.12) / 1.4);
+            const e = eo((t - introT0 - 0.3 - i * 0.12) / 1.4);
             ty -= (1 - e) * 10;
             tr += (1 - e) * 6;
           }
@@ -671,11 +788,11 @@ export function LampCarousel3D() {
         const h = container.clientHeight || 600;
         const a = w / h;
 
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr()));
         renderer.setSize(w, h, false);
 
         camera.aspect = a;
-        camera.position.z = a < 1 ? 14 + (1 - a) * 9 : 14;
+        camera.position.z = a < 1 ? 12.5 + (1 - a) * 9 : 12.5;
         camera.updateProjectionMatrix();
       }
 
@@ -686,18 +803,60 @@ export function LampCarousel3D() {
         resizeObserver.observe(container);
       }
 
-      frame();
+      // Only render while the stage is on screen and the tab is visible
+      let inView = true;
+      function updateRunning() {
+        const shouldRun = isMounted && inView && !document.hidden;
+        if (shouldRun && !running) {
+          running = true;
+          lastT = clock.getElapsedTime();
+          if (introT0 < 0) introT0 = lastT;
+          animId = requestAnimationFrame(frame);
+        } else if (!shouldRun && running) {
+          running = false;
+          cancelAnimationFrame(animId);
+        }
+      }
+      let io: IntersectionObserver | null = null;
+      if (typeof IntersectionObserver !== "undefined") {
+        io = new IntersectionObserver(
+          (entries) => {
+            inView = entries[0]?.isIntersecting ?? true;
+            updateRunning();
+          },
+          { rootMargin: "150px" }
+        );
+        io.observe(container);
+      }
+      document.addEventListener("visibilitychange", updateRunning);
+
+      updateRunning();
       setIsLoaded(true);
 
       cleanupEvents = () => {
+        running = false;
         cancelAnimationFrame(animId);
         window.removeEventListener("scroll", onScroll);
+        document.removeEventListener("visibilitychange", updateRunning);
         if (resizeObserver) resizeObserver.disconnect();
+        if (io) io.disconnect();
         canvas.removeEventListener("pointerdown", onPointerDown);
         canvas.removeEventListener("pointermove", onPointerMove);
         canvas.removeEventListener("pointerup", onPointerUp);
         canvas.removeEventListener("pointercancel", onPointerCancel);
+        canvas.removeEventListener("pointerleave", onPointerLeave);
+        // Free GPU memory: geometries, materials and textures
+        scene.traverse((obj: any) => {
+          obj.geometry?.dispose?.();
+          const mats = Array.isArray(obj.material) ? obj.material : obj.material ? [obj.material] : [];
+          mats.forEach((m: any) => {
+            m.map?.dispose?.();
+            m.dispose?.();
+          });
+        });
+        glowTex.dispose();
         renderer.dispose();
+        threeRef.current = null;
       };
     }
 
@@ -717,6 +876,9 @@ export function LampCarousel3D() {
         script.onload = () => {
           if (window.THREE) initScene(window.THREE);
         };
+        script.onerror = () => {
+          if (isMounted) setLoadError(true);
+        };
         document.body.appendChild(script);
       }
     }
@@ -725,12 +887,34 @@ export function LampCarousel3D() {
       isMounted = false;
       cleanupEvents();
     };
-  }, [playSound, isAutoOrbit, LAMPS_DATA]);
+  }, [playSound, LAMPS_DATA]);
 
   const activeLamp = activeDetail !== null ? LAMPS_DATA[activeDetail] : null;
+  const frontLamp = LAMPS_DATA[Math.min(frontIndex, Math.max(lampCount - 1, 0))];
 
   // Hide the section when there are no NEW products
-  if (!isLoading && lampCount === 0) return null;
+  // No lamps, or the 3D view cannot run on this device: the home page grid already shows the lamps
+  if ((!isLoading && lampCount === 0) || loadError) return null;
+
+  // Keyboard: ← → to browse, Enter to inspect the front lamp
+  const onStageKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (activeDetail !== null || e.target !== e.currentTarget) return;
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      threeRef.current?.step(1);
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      threeRef.current?.step(-1);
+    } else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      threeRef.current?.openFront();
+    }
+  };
+
+  const pillBtn =
+    "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-950/80 border border-orange-500/30 text-[11px] text-stone-300 hover:text-orange-300 hover:border-orange-400/60 transition-colors cursor-pointer backdrop-blur-md shadow-lg";
+  const arrowBtn =
+    "w-11 h-11 shrink-0 flex items-center justify-center rounded-full bg-stone-950/85 backdrop-blur-md border border-orange-500/30 hover:bg-stone-800 hover:border-orange-400/60 text-orange-400 hover:text-orange-300 transition-colors cursor-pointer shadow-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400";
 
   return (
     <div className="space-y-6">
@@ -744,7 +928,7 @@ export function LampCarousel3D() {
             </span>
           </h2>
           <p className="text-stone-300 text-xs sm:text-sm font-light max-w-2xl mt-2 leading-relaxed">
-            Drag horizontally to spin the 3D carousel. Tap any piece to inspect in 360° and add it directly to your bag.
+            Browse our newest pieces. Tap any lamp to inspect it in 360° and add it straight to your bag.
           </p>
         </div>
 
@@ -760,7 +944,12 @@ export function LampCarousel3D() {
       {/* 2. Interactive 3D Stage */}
       <div
         ref={containerRef}
-        className="stage-carousel relative w-full h-[600px] sm:h-[660px] md:h-[700px] rounded-3xl overflow-hidden border border-orange-500/30 shadow-2xl select-none"
+        tabIndex={0}
+        onKeyDown={onStageKeyDown}
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="New lamps. Use left and right arrow keys to browse, Enter to inspect."
+        className="stage-carousel relative w-full h-[540px] sm:h-[580px] md:h-[620px] rounded-3xl overflow-hidden border border-orange-500/30 shadow-2xl select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400/70"
       >
         {/* Dynamic Warm Ambient Vignette */}
         <div className="absolute inset-0 stage-vignette pointer-events-none" />
@@ -769,66 +958,82 @@ export function LampCarousel3D() {
         <canvas
           ref={canvasRef}
           className="absolute inset-0 w-full h-full block touch-pan-y z-10"
-          aria-label="Interactive 3D lamp carousel. Drag to rotate, tap to inspect."
+          aria-hidden="true"
         />
 
-        {/* Loading Spinner */}
+        {/* Loading Spinner / error */}
         {!isLoaded && (
           <div className="absolute inset-0 z-20 flex flex-col items-center justify-center stage-loading space-y-3 pointer-events-none">
-            <div className="w-10 h-10 rounded-full border-2 border-orange-500/30 border-t-orange-500 animate-spin" />
-            <span className="text-xs text-orange-400 font-mono tracking-wider">
-              Sculpting Atelier Carousel...
-            </span>
+            {loadError ? (
+              <span className="text-xs text-stone-400 text-center px-6">
+                The 3D view could not load.{" "}
+                <Link href="/products" className="text-orange-400 underline pointer-events-auto">
+                  Browse the new lamps here
+                </Link>
+                .
+              </span>
+            ) : (
+              <>
+                <div className="w-10 h-10 rounded-full border-2 border-orange-500/30 border-t-orange-500 animate-spin" />
+                <span className="text-xs text-orange-400 font-mono tracking-wider">Loading new lamps…</span>
+              </>
+            )}
           </div>
         )}
 
         {/* Top Floating Controls */}
-        <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
-          {/* Audio toggle */}
+        <div className="absolute top-4 right-4 z-40 flex items-center gap-2">
           <button
             type="button"
             onClick={() => setIsMuted(!isMuted)}
-            className="px-3 py-1.5 rounded-full bg-stone-950/80 border border-orange-500/30 text-[11px] text-stone-300 hover:text-orange-300 transition-colors cursor-pointer backdrop-blur-md shadow-lg"
-            title={isMuted ? "Unmute Switch Sound" : "Mute Switch Sound"}
+            className={pillBtn}
+            aria-pressed={!isMuted}
+            title={isMuted ? "Turn switch sound on" : "Turn switch sound off"}
           >
-            {isMuted ? "🔇 Sound Off" : "🔊 Sound On"}
+            <span aria-hidden="true">{isMuted ? "🔇" : "🔊"}</span>
+            <span className="hidden sm:inline">{isMuted ? "Sound Off" : "Sound On"}</span>
           </button>
 
-          {/* Orbit Toggle */}
           {activeDetail === null && (
             <button
               type="button"
               onClick={() => setIsAutoOrbit(!isAutoOrbit)}
-              className="px-3 py-1.5 rounded-full bg-stone-950/80 border border-orange-500/30 text-[11px] text-stone-300 hover:text-orange-300 transition-colors cursor-pointer backdrop-blur-md shadow-lg"
+              className={pillBtn}
+              aria-pressed={isAutoOrbit}
+              title={isAutoOrbit ? "Stop auto rotation" : "Start auto rotation"}
             >
-              {isAutoOrbit ? "⏸ Pause Orbit" : "▶ Resume Orbit"}
+              <span aria-hidden="true">{isAutoOrbit ? "⏸" : "▶"}</span>
+              <span className="hidden sm:inline">{isAutoOrbit ? "Pause" : "Auto Rotate"}</span>
             </button>
           )}
         </div>
 
-        {/* DETAIL PANEL OVERLAY (Slides in when a lamp is tapped) */}
+        {/* DETAIL PANEL: bottom sheet on phones, side panel from sm up */}
         {activeDetail !== null && activeLamp && (
-          <div className="absolute inset-y-0 left-0 z-30 w-full sm:w-[380px] p-6 sm:p-8 flex flex-col justify-between stage-panel backdrop-blur-sm pointer-events-auto animate-fade-in">
-            {/* Top Close */}
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] uppercase font-bold tracking-[0.25em] text-orange-400 bg-orange-950/80 px-3 py-1 rounded-full border border-orange-500/40">
-                Atelier 0{activeDetail + 1} • {activeLamp.category}
+          <div
+            role="dialog"
+            aria-label={`${activeLamp.name} details`}
+            className="absolute inset-x-0 bottom-0 max-h-[58%] overflow-y-auto rounded-t-3xl sm:rounded-none sm:inset-x-auto sm:inset-y-0 sm:left-0 sm:max-h-none sm:w-[380px] z-30 p-5 sm:p-8 flex flex-col justify-between gap-4 stage-panel backdrop-blur-sm pointer-events-auto animate-fade-in"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-[10px] uppercase font-bold tracking-[0.25em] text-orange-400 bg-orange-950/80 px-3 py-1 rounded-full border border-orange-500/40 truncate">
+                {String(activeDetail + 1).padStart(2, "0")} / {String(lampCount).padStart(2, "0")} • {activeLamp.category}
               </span>
 
               <button
                 type="button"
                 onClick={() => threeRef.current?.closeDetail()}
-                className="p-2 rounded-full bg-stone-900/80 hover:bg-stone-800 text-stone-300 hover:text-stone-100 border border-stone-700/60 transition-colors cursor-pointer"
-                title="Return to Lineup (Escape)"
+                className="p-2 rounded-full bg-stone-900/80 hover:bg-stone-800 text-stone-300 hover:text-stone-100 border border-stone-700/60 transition-colors cursor-pointer shrink-0"
+                title="Back to all lamps (Esc)"
+                aria-label="Back to all lamps"
               >
                 <XIcon className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Middle Info */}
-            <div className="space-y-4 my-auto py-6">
+            <div className="space-y-3 sm:space-y-4 sm:my-auto sm:py-6">
               <div>
-                <h3 className="font-serif text-3xl sm:text-4xl text-stone-100 font-light leading-tight">
+                <h3 className="font-serif text-2xl sm:text-4xl text-stone-100 font-light leading-tight">
                   {activeLamp.name}
                 </h3>
                 <div className="flex items-baseline gap-3 mt-2">
@@ -840,42 +1045,43 @@ export function LampCarousel3D() {
                       {formatPrice(activeLamp.originalPrice)}
                     </span>
                   ) : null}
-                  <span
-                    className={`ml-auto text-[10px] uppercase font-bold tracking-widest px-2.5 py-0.5 rounded-full ${
-                      activeLampLightOn
-                        ? "bg-orange-500 text-stone-950"
-                        : "bg-stone-800 text-stone-400"
-                    }`}
-                  >
-                    {activeLampLightOn ? "Light On" : "Light Off"}
-                  </span>
                 </div>
               </div>
 
-              <p className="text-xs text-stone-300 leading-relaxed font-light">
-                {activeLamp.blurb}
-              </p>
+              {activeLamp.blurb && (
+                <p className="text-xs text-stone-300 leading-relaxed font-light line-clamp-3 sm:line-clamp-none">
+                  {activeLamp.blurb}
+                </p>
+              )}
 
-              <Link
-                href={`/products/${activeLamp.id}`}
-                className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-widest text-orange-400 hover:text-orange-300"
-              >
-                <span>View Details</span>
-                <ArrowRightIcon className="w-3.5 h-3.5" />
-              </Link>
-
-              {/* Cord Switch Button */}
-              <button
-                type="button"
-                onClick={() => threeRef.current?.toggleLampLight(activeDetail)}
-                className="w-full py-2.5 px-4 rounded-xl bg-stone-900/90 hover:bg-stone-850 text-stone-200 border border-orange-500/30 text-xs font-medium transition-all flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <span>{activeLampLightOn ? "Turn Light Off" : "Turn Light On"}</span>
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => threeRef.current?.toggleLampLight(activeDetail)}
+                  aria-pressed={activeLampLightOn}
+                  className={`flex-1 py-2.5 px-4 rounded-xl border text-xs font-medium transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                    activeLampLightOn
+                      ? "bg-orange-500/15 border-orange-500/50 text-orange-200"
+                      : "bg-stone-900/90 border-stone-700/60 text-stone-300"
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`w-2 h-2 rounded-full ${activeLampLightOn ? "bg-orange-400 shadow-[0_0_8px_#fb923c]" : "bg-stone-600"}`}
+                  />
+                  <span>{activeLampLightOn ? "Light On · Turn Off" : "Light Off · Turn On"}</span>
+                </button>
+                <Link
+                  href={`/products/${activeLamp.id}`}
+                  className="py-2.5 px-4 rounded-xl border border-stone-700/60 bg-stone-900/90 text-xs text-stone-200 hover:text-orange-300 inline-flex items-center gap-1.5 whitespace-nowrap"
+                >
+                  <span>Details</span>
+                  <ArrowRightIcon className="w-3.5 h-3.5" />
+                </Link>
+              </div>
             </div>
 
-            {/* Bottom Actions */}
-            <div className="space-y-2.5 pt-4 border-t border-stone-800/80">
+            <div className="space-y-2 pt-3 sm:pt-4 border-t border-stone-800/80">
               <button
                 type="button"
                 onClick={() => handleAddToCart(activeDetail)}
@@ -888,12 +1094,12 @@ export function LampCarousel3D() {
                 {addedAnimation ? (
                   <>
                     <CheckIcon className="w-4 h-4" />
-                    <span>Added To Bag ✓</span>
+                    <span>Added To Bag</span>
                   </>
                 ) : (
                   <>
                     <ShoppingBagIcon className="w-4 h-4" />
-                    <span>Add To Atelier Bag</span>
+                    <span>Add To Bag · {formatPrice(activeLamp.price)}</span>
                   </>
                 )}
               </button>
@@ -901,42 +1107,90 @@ export function LampCarousel3D() {
               <button
                 type="button"
                 onClick={() => threeRef.current?.closeDetail()}
-                className="w-full py-2 text-center text-xs text-stone-400 hover:text-stone-200 transition-colors cursor-pointer"
+                className="hidden sm:block w-full py-2 text-center text-xs text-stone-400 hover:text-stone-200 transition-colors cursor-pointer"
               >
-                ‹ Return to Lineup
+                ‹ Back to all lamps
               </button>
             </div>
           </div>
         )}
 
-        {/* BOTTOM HUD CAROUSEL SELECTOR (Visible when no detail is open) */}
-        {activeDetail === null && (
-          <div className="absolute bottom-4 inset-x-4 z-20 flex flex-col items-center gap-3 pointer-events-none">
-            {/* Carousel Arrows */}
-            <div className="flex items-center gap-3 pointer-events-auto">
+        {/* Hint while inspecting (desktop) */}
+        {activeDetail !== null && (
+          <div className="hidden sm:block absolute bottom-5 right-6 z-20 text-[10px] uppercase tracking-widest text-stone-400/80 pointer-events-none">
+            Drag to rotate • Tap the lamp to switch its light • Esc to go back
+          </div>
+        )}
+
+        {/* BOTTOM HUD: front lamp caption, arrows and dots */}
+        {activeDetail === null && frontLamp && (
+          <div className="absolute bottom-4 inset-x-3 z-20 flex flex-col items-center gap-2.5 pointer-events-none">
+            <div className="flex items-center gap-2 sm:gap-3 pointer-events-auto max-w-full">
               <button
                 type="button"
-                onClick={() => threeRef.current?.rotateCarousel(-(2 * Math.PI) / lampCount)}
-                className="w-11 h-11 flex items-center justify-center rounded-full bg-stone-950/85 backdrop-blur-md border border-orange-500/30 hover:bg-stone-800 text-orange-400 hover:text-orange-300 transition-colors cursor-pointer shadow-2xl"
-                title="Rotate Left"
-                aria-label="Rotate Left"
+                onClick={() => threeRef.current?.step(1)}
+                className={arrowBtn}
+                title="Previous lamp"
+                aria-label="Previous lamp"
               >
-                ◀
+                <ArrowRightIcon className="w-4 h-4 rotate-180" />
               </button>
+
               <button
                 type="button"
-                onClick={() => threeRef.current?.rotateCarousel((2 * Math.PI) / lampCount)}
-                className="w-11 h-11 flex items-center justify-center rounded-full bg-stone-950/85 backdrop-blur-md border border-orange-500/30 hover:bg-stone-800 text-orange-400 hover:text-orange-300 transition-colors cursor-pointer shadow-2xl"
-                title="Rotate Right"
-                aria-label="Rotate Right"
+                onClick={() => threeRef.current?.openFront()}
+                className="group min-w-0 w-[220px] sm:w-[280px] px-4 py-2 rounded-2xl bg-stone-950/80 backdrop-blur-md border border-orange-500/30 hover:border-orange-400/70 text-center transition-colors cursor-pointer shadow-2xl"
+                aria-live="polite"
+                aria-label={`Inspect ${frontLamp.name}, ${formatPrice(frontLamp.price)}`}
               >
-                ▶
+                <span className="block text-sm text-stone-100 font-medium truncate">{frontLamp.name}</span>
+                <span className="flex items-center justify-center gap-2 text-[11px]">
+                  <span className="text-amber-300 font-semibold">{formatPrice(frontLamp.price)}</span>
+                  {frontLamp.originalPrice ? (
+                    <span className="text-stone-500 line-through">{formatPrice(frontLamp.originalPrice)}</span>
+                  ) : null}
+                  <span className="text-orange-400 group-hover:text-orange-300 uppercase tracking-widest text-[9px]">
+                    · Inspect
+                  </span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => threeRef.current?.step(-1)}
+                className={arrowBtn}
+                title="Next lamp"
+                aria-label="Next lamp"
+              >
+                <ArrowRightIcon className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Gentle Drag Indicator */}
-            <div className="text-[10px] uppercase tracking-widest text-stone-400/80 flex items-center gap-1.5">
-              <span>‹ Drag to spin 3D carousel • Tap any lamp for 360° inspection ›</span>
+            {lampCount > 1 && lampCount <= 12 && (
+              <div className="flex items-center pointer-events-auto" role="tablist" aria-label="Choose a lamp">
+                {LAMPS_DATA.map((l, i) => (
+                  <button
+                    key={l.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={i === frontIndex}
+                    aria-label={`Show ${l.name}`}
+                    title={l.name}
+                    onClick={() => threeRef.current?.goTo(i)}
+                    className="p-1.5 cursor-pointer"
+                  >
+                    <span
+                      className={`block h-1.5 rounded-full transition-all ${
+                        i === frontIndex ? "w-6 bg-orange-400" : "w-1.5 bg-stone-500/70 hover:bg-stone-300"
+                      }`}
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="hidden sm:block text-[10px] uppercase tracking-widest text-stone-400/80">
+              Drag or use ← → to browse • Tap a lamp to inspect
             </div>
           </div>
         )}
